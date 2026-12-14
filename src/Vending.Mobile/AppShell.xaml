@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:views="clr-namespace:Vending.Mobile.Views"
+       x:Class="Vending.Mobile.AppShell"
+       Shell.FlyoutBehavior="Disabled"
+       Title="ServiceEngineer">
+  <TabBar>
+    <ShellContent Title="Главная" Route="dashboard" ContentTemplate="{DataTemplate views:DashboardPage}" />
+    <ShellContent Title="Наряды" Route="orders" ContentTemplate="{DataTemplate views:OrdersPage}" />
+    <ShellContent Title="Заметки" Route="notes" ContentTemplate="{DataTemplate views:NotesPage}" />
+    <ShellContent Title="Отчёты" Route="reports" ContentTemplate="{DataTemplate views:ReportsPage}" />
+    <ShellContent Title="Профиль" Route="profile" ContentTemplate="{DataTemplate views:ProfilePage}" />
+  </TabBar>
+</Shell>

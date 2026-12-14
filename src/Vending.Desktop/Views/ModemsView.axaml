@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Desktop.Views.ModemsView">
+  <Grid ColumnDefinitions="*,360">
+    <Border Classes="card" Padding="0" Margin="0,0,12,0">
+      <Grid RowDefinitions="Auto,*">
+        <Border Background="#F3F4F6" Padding="10,8">
+          <Grid ColumnDefinitions="50,1.6*,1.3*,1.2*,1.8*,90,80">
+            <TextBlock Text="ID" Classes="th" />
+            <TextBlock Grid.Column="1" Text="IMEI" Classes="th" />
+            <TextBlock Grid.Column="2" Text="Модель" Classes="th" />
+            <TextBlock Grid.Column="3" Text="Провайдер" Classes="th" />
+            <TextBlock Grid.Column="4" Text="Привязан к ТА" Classes="th" />
+            <TextBlock Grid.Column="5" Text="Активен" Classes="th" />
+            <TextBlock Grid.Column="6" Text="Действия" Classes="th" />
+          </Grid>
+        </Border>
+        <ListBox Grid.Row="1" ItemsSource="{Binding Items}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="row">
+                <Grid ColumnDefinitions="50,1.6*,1.3*,1.2*,1.8*,90,80">
+                  <TextBlock Text="{Binding ModemId}" Classes="td" />
+                  <TextBlock Grid.Column="1" Text="{Binding Imei}" Classes="td" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="2" Text="{Binding Model}" Classes="td" />
+                  <TextBlock Grid.Column="3" Text="{Binding ProviderName}" Classes="td" />
+                  <TextBlock Grid.Column="4" Text="{Binding MachineName}" Classes="td" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="5" Text="{Binding IsActive}" Classes="td" />
+                  <StackPanel Grid.Column="6" Orientation="Horizontal">
+                    <Button Classes="ghost icon" Content="✎" Command="{Binding $parent[ListBox].DataContext.EditCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="ghost icon" Content="✕" Foreground="#DC2626" Command="{Binding $parent[ListBox].DataContext.DeleteCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+
+    <Border Grid.Column="1" Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Карточка модема" Classes="h2" />
+        <StackPanel>
+          <TextBlock Text="IMEI (15 цифр)" Classes="muted" />
+          <TextBox Text="{Binding Imei}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Модель" Classes="muted" />
+          <TextBox Text="{Binding Model}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Провайдер" Classes="muted" />
+          <ComboBox ItemsSource="{Binding Providers}" SelectedItem="{Binding Provider}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Дата установки" Classes="muted" />
+          <DatePicker SelectedDate="{Binding InstalledAt}" />
+        </StackPanel>
+        <CheckBox Content="Модем активен" IsChecked="{Binding IsActive}" />
+        <TextBlock Text="{Binding Message}" Foreground="#16A34A" />
+        <TextBlock Text="{Binding StatusMessage}" Foreground="#DC2626" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Сохранить" Classes="primary" Command="{Binding SaveCommand}" />
+          <Button Content="Новый" Command="{Binding NewCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

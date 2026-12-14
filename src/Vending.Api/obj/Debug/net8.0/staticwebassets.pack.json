@@ -1,0 +1,53 @@
+{
+  "Files": [
+    {
+      "Id": "/home/user/workspace/src/Vending.Api/wwwroot/avatars/user1.png",
+      "PackagePath": "staticwebassets/avatars/user1.png"
+    },
+    {
+      "Id": "/home/user/workspace/src/Vending.Api/wwwroot/avatars/user2.png",
+      "PackagePath": "staticwebassets/avatars/user2.png"
+    },
+    {
+      "Id": "/home/user/workspace/src/Vending.Api/wwwroot/avatars/user3.png",
+      "PackagePath": "staticwebassets/avatars/user3.png"
+    },
+    {
+      "Id": "/home/user/workspace/src/Vending.Api/wwwroot/avatars/user4.png",
+      "PackagePath": "staticwebassets/avatars/user4.png"
+    },
+    {
+      "Id": "/home/user/workspace/src/Vending.Api/wwwroot/avatars/user5.png",
+      "PackagePath": "staticwebassets/avatars/user5.png"
+    },
+    {
+      "Id": "/home/user/workspace/src/Vending.Api/wwwroot/avatars/user6.png",
+      "PackagePath": "staticwebassets/avatars/user6.png"
+    },
+    {
+      "Id": "/home/user/workspace/src/Vending.Api/wwwroot/avatars/user7.png",
+      "PackagePath": "staticwebassets/avatars/user7.png"
+    },
+    {
+      "Id": "/home/user/workspace/src/Vending.Api/wwwroot/avatars/user8.png",
+      "PackagePath": "staticwebassets/avatars/user8.png"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.Vending.Api.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.build.Vending.Api.props",
+      "PackagePath": "build\\Vending.Api.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.buildMultiTargeting.Vending.Api.props",
+      "PackagePath": "buildMultiTargeting\\Vending.Api.props"
+    },
+    {
+      "Id": "obj/Debug/net8.0/staticwebassets/msbuild.buildTransitive.Vending.Api.props",
+      "PackagePath": "buildTransitive\\Vending.Api.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

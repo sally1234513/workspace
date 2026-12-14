@@ -1,0 +1,200 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Vending.Desktop.Views.MachineEditWindow"
+        Title="{Binding Title}" Width="920" Height="820" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Background="#0F172A" Padding="20,14">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Border Width="38" Height="38" CornerRadius="8" Background="#2563EB">
+          <TextBlock Text="ТА" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" Foreground="White" FontSize="17" FontWeight="SemiBold" />
+          <TextBlock Text="Поля со звёздочкой (*) обязательны. Ограничения дат проверяются средствами SQL." Foreground="#94A3B8" FontSize="12" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" Padding="20,16">
+      <StackPanel Spacing="14">
+        <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="8" Padding="12,8"
+                IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToVis}}">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="#B91C1C" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </Border>
+
+        <TextBlock Text="Основная информация" Classes="h2" />
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+          <StackPanel>
+            <TextBlock Text="Название автомата *" Classes="muted" />
+            <TextBox Text="{Binding Name}" Watermark="ТА-013 БЦ «...»" />
+          </StackPanel>
+          <StackPanel Grid.Column="1">
+            <TextBlock Text="Компания (франчайзи) *" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Companies}" SelectedItem="{Binding Company}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="Модель аппарата *" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Models}" SelectedItem="{Binding Model}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <StackPanel Grid.Row="1">
+            <TextBlock Text="Фирма-изготовитель (из модели)" Classes="muted" />
+            <TextBox Text="{Binding ManufacturerName}" IsReadOnly="True" Background="#F3F4F6" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="1">
+            <TextBlock Text="Страна производства (из модели)" Classes="muted" />
+            <TextBox Text="{Binding CountryName}" IsReadOnly="True" Background="#F3F4F6" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="2">
+            <TextBlock Text="Тип аппарата (из модели)" Classes="muted" />
+            <TextBox Text="{Binding MachineTypeName}" IsReadOnly="True" Background="#F3F4F6" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="2">
+            <TextBlock Text="Статус *" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="1">
+            <TextBlock Text="Тип подключения *" Classes="muted" />
+            <ComboBox ItemsSource="{Binding ConnectionTypes}" SelectedItem="{Binding ConnectionType}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="2">
+            <TextBlock Text="Модем" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Modems}" SelectedItem="{Binding Modem}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Идентификация и размещение" Classes="h2" />
+        <Grid ColumnDefinitions="*,*,2*" ColumnSpacing="14" RowDefinitions="Auto,Auto" RowSpacing="10">
+          <StackPanel>
+            <TextBlock Text="Серийный номер *" Classes="muted" />
+            <TextBox Text="{Binding SerialNumber}" Watermark="UVF-2026-00001" />
+          </StackPanel>
+          <StackPanel Grid.Column="1">
+            <TextBlock Text="Инвентарный номер ТА *" Classes="muted" />
+            <TextBox Text="{Binding InventoryNumber}" Watermark="ТА-00013" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="Адрес *" Classes="muted" />
+            <TextBox Text="{Binding Address}" Watermark="г. Москва, ул. ..." />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.ColumnSpan="3">
+            <TextBlock Text="Место установки (торговый центр, офис, вокзал...)" Classes="muted" />
+            <TextBox Text="{Binding Place}" Watermark="БЦ «Омега», холл 1 этажа" />
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Даты и поверка" Classes="h2" />
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+          <StackPanel>
+            <TextBlock Text="Дата изготовления *" Classes="muted" />
+            <CalendarDatePicker SelectedDate="{Binding ManufactureDate}" Watermark="ДД.ММ.ГГГГ" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Column="1">
+            <TextBlock Text="Дата ввода в эксплуатацию *" Classes="muted" />
+            <CalendarDatePicker SelectedDate="{Binding CommissionedDate}" Watermark="ДД.ММ.ГГГГ" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="Дата внесения в систему" Classes="muted" />
+            <TextBox Text="{Binding CreatedDateText}" IsReadOnly="True" Background="#F3F4F6" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="1">
+            <TextBlock Text="Дата последней поверки" Classes="muted" />
+            <CalendarDatePicker SelectedDate="{Binding LastVerificationDate}" Watermark="ДД.ММ.ГГГГ" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="1">
+            <TextBlock Text="Межповерочный интервал (мес.)" Classes="muted" />
+            <TextBox Text="{Binding VerificationIntervalText}" Watermark="6" />
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.Column="2">
+            <TextBlock Text="Следующая поверка (расчёт)" Classes="muted" />
+            <TextBox Text="{Binding NextVerificationText}" IsReadOnly="True" Background="#EFF6FF" Foreground="#1D4ED8" FontWeight="SemiBold" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="2">
+            <TextBlock Text="Следующий ремонт / обслуживание" Classes="muted" />
+            <CalendarDatePicker SelectedDate="{Binding NextServiceDate}" Watermark="ДД.ММ.ГГГГ" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="1">
+            <TextBlock Text="Дата инвентаризации" Classes="muted" />
+            <CalendarDatePicker SelectedDate="{Binding InventoryDate}" Watermark="ДД.ММ.ГГГГ" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="2">
+            <TextBlock Text="Сотрудник последней поверки" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Engineers}" SelectedItem="{Binding Engineer}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Ресурсы и обслуживание" Classes="h2" />
+        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+          <StackPanel>
+            <TextBlock Text="Ресурс ТА (часов)" Classes="muted" />
+            <TextBox Text="{Binding ResourceHoursText}" Watermark="20000" />
+          </StackPanel>
+          <StackPanel Grid.Column="1">
+            <TextBlock Text="Наработка (часов)" Classes="muted" />
+            <TextBox Text="{Binding WorkedHoursText}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="Время обслуживания (1–20 ч) *" Classes="muted" />
+            <TextBox Text="{Binding ServiceDurationText}" />
+          </StackPanel>
+          <StackPanel Grid.Column="3">
+            <TextBlock Text="Деньги на счету (₽)" Classes="muted" />
+            <TextBox Text="{Binding CashBalanceText}" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel>
+          <TextBlock Text="Примечание" Classes="muted" />
+          <TextBox Text="{Binding Notes}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="2" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,1,0,0" Padding="20,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Отмена" Command="{Binding CancelCommand}" CommandParameter="{Binding $parent[Window]}" MinWidth="110" />
+        <Button Content="Сохранить" Classes="primary" Command="{Binding SaveCommand}" CommandParameter="{Binding $parent[Window]}" MinWidth="130" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

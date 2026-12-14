@@ -1,0 +1,63 @@
+@inject IStringLocalizer<SharedResource> L
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture.TwoLetterISOLanguageName ?? "ru";
+    var returnUrl = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="@culture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — @L["AppName"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark vs-navbar">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Machines" asp-action="Index">
+                <span class="vs-logo">V</span> @L["AppName"]
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link @(controller == "Machines" ? "active" : "")" asp-controller="Machines" asp-action="Index">@L["Machines"]</a></li>
+                    <li class="nav-item"><a class="nav-link @(controller == "Calendar" ? "active" : "")" asp-controller="Calendar" asp-action="Index">@L["Calendar"]</a></li>
+                    <li class="nav-item"><a class="nav-link @(controller == "Schedule" ? "active" : "")" asp-controller="Schedule" asp-action="Index">@L["Schedule"]</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge vs-badge-https">HTTPS</span>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" id="langBtn">
+                            @L["Language"]: @(culture == "en" ? "EN" : "RU")
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/Home/SetLanguage?culture=ru&returnUrl=@returnUrl">Русский</a></li>
+                            <li><a class="dropdown-item" href="/Home/SetLanguage?culture=en&returnUrl=@returnUrl">English</a></li>
+                        </ul>
+                    </div>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="text-light small">@User.Identity.Name · @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                        <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Logout" id="logoutBtn">@L["Logout"]</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-3 px-4">
+        @RenderBody()
+    </main>
+
+    <footer class="vs-footer">
+        @L["HttpsNote"] · © 2026 @L["AppName"] — @L["Welcome"]
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

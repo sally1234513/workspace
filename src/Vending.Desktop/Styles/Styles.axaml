@@ -1,0 +1,175 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="#F3F4F6" />
+    <Setter Property="FontFamily" Value="Inter, Segoe UI, DejaVu Sans" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="#111827" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="#111827" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="#6B7280" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.kpi">
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="#111827" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="BorderBrush" Value="#E5E7EB" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="Background" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="#1F2937" />
+    <Setter Property="BorderBrush" Value="#D1D5DB" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12,7" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#F3F4F6" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="#2563EB" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderBrush" Value="#2563EB" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1D4ED8" />
+    <Setter Property="TextBlock.Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="#DC2626" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderBrush" Value="#DC2626" />
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#B91C1C" />
+    <Setter Property="TextBlock.Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.ghost">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="#4B5563" />
+  </Style>
+  <Style Selector="Button.icon">
+    <Setter Property="Padding" Value="6,3" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="34" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="34" />
+  </Style>
+  <Style Selector="DatePicker">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="34" />
+  </Style>
+
+  <!-- Таблицы: заголовок и строки -->
+  <Style Selector="TextBlock.th">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="#374151" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.td">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Foreground" Value="#1F2937" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.row">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="BorderBrush" Value="#E5E7EB" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="ListBoxItem:nth-child(odd) Border.row">
+    <Setter Property="Background" Value="#F8FAFC" />
+  </Style>
+  <Style Selector="ListBoxItem:selected Border.row">
+    <Setter Property="Background" Value="#EFF6FF" />
+  </Style>
+  <Style Selector="ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="Border.chip">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="7,2" />
+    <Setter Property="Margin" Value="0,0,4,4" />
+  </Style>
+
+  <!-- Боковое меню -->
+  <Style Selector="Button.menu">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="#CBD5E1" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontSize" Value="13.5" />
+  </Style>
+  <Style Selector="Button.menu:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1E293B" />
+    <Setter Property="TextBlock.Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.menu.selected">
+    <Setter Property="Background" Value="#2563EB" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.menu.selected:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1D4ED8" />
+    <Setter Property="TextBlock.Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.menu.sub">
+    <Setter Property="Padding" Value="34,7" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- Плитки главной страницы -->
+  <Style Selector="Border.tile">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="BorderBrush" Value="#E5E7EB" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Width" Value="372" />
+    <Setter Property="Height" Value="300" />
+    <Setter Property="Margin" Value="0,0,14,14" />
+  </Style>
+  <Style Selector="Border.tile:pointerover">
+    <Setter Property="BorderBrush" Value="#93C5FD" />
+  </Style>
+
+</Styles>

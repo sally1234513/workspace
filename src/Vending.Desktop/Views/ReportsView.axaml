@@ -1,0 +1,178 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Desktop.Views.ReportsView">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Border Classes="card" Padding="12" Margin="0,0,0,12">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <StackPanel>
+          <TextBlock Text="Период с" Classes="muted" Margin="0,0,0,4" />
+          <DatePicker SelectedDate="{Binding From}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="по" Classes="muted" Margin="0,0,0,4" />
+          <DatePicker SelectedDate="{Binding To}" />
+        </StackPanel>
+        <StackPanel Width="280">
+          <TextBlock Text="Компания (франчайзи)" Classes="muted" Margin="0,0,0,4" />
+          <ComboBox ItemsSource="{Binding Companies}" SelectedItem="{Binding SelectedCompany}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <Button Content="Сформировать отчёт" Classes="primary" Command="{Binding RefreshCommand}" VerticalAlignment="Bottom" Height="34" />
+        <TextBlock Text="{Binding StatusMessage}" Foreground="#DC2626" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,12">
+      <Border Classes="card" Margin="0,0,8,0">
+        <StackPanel>
+          <TextBlock Text="Сумма продаж" Classes="muted" />
+          <TextBlock Text="{Binding Data.TotalAmount, Converter={StaticResource Money}}" Classes="kpi" />
+          <TextBlock Text="{Binding Data.From, StringFormat='за период с {0:dd.MM.yyyy}'}" Classes="muted" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card" Margin="0,0,8,0">
+        <StackPanel>
+          <TextBlock Text="Количество продаж" Classes="muted" />
+          <TextBlock Text="{Binding Data.TotalCount}" Classes="kpi" />
+          <TextBlock Text="чеков" Classes="muted" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card">
+        <StackPanel>
+          <TextBlock Text="Средний чек" Classes="muted" />
+          <TextBlock Text="{Binding Data.AverageCheck, Converter={StaticResource Money}}" Classes="kpi" />
+          <TextBlock Text="по всем аппаратам" Classes="muted" />
+        </StackPanel>
+      </Border>
+    </UniformGrid>
+
+    <TabControl Grid.Row="2" SelectedIndex="{Binding SelectedTab}">
+      <TabItem Header="Продажи">
+        <ScrollViewer>
+          <StackPanel Spacing="12">
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Text="Продажи по торговым автоматам" Classes="h2" Margin="0,0,0,12" />
+                <ItemsControl ItemsSource="{Binding MachineBars}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="230,*,Auto" Margin="0,0,0,8">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="#1F2937" TextWrapping="Wrap" MaxLines="2" />
+                          <TextBlock Text="{Binding Extra}" Classes="muted" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Height="16" CornerRadius="4" Background="#2563EB" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                Width="{Binding Percent, Converter={StaticResource PercentWidth}, ConverterParameter=420}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="110" TextAlignment="Right" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Text="Пиковые часы продаж" Classes="h2" Margin="0,0,0,12" />
+                <ItemsControl ItemsSource="{Binding PeakBars}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="70,*,Auto" Margin="0,0,0,6">
+                        <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="#1F2937" />
+                        <Border Grid.Column="1" Height="14" CornerRadius="4" Background="#16A34A" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                Width="{Binding Percent, Converter={StaticResource PercentWidth}, ConverterParameter=420}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="110" TextAlignment="Right" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Товары">
+        <ScrollViewer>
+          <StackPanel Spacing="12">
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Text="Топ товаров по выручке" Classes="h2" Margin="0,0,0,12" />
+                <ItemsControl ItemsSource="{Binding ProductBars}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="230,*,Auto" Margin="0,0,0,8">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="#1F2937" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Extra}" Classes="muted" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Height="16" CornerRadius="4" Background="#F59E0B" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                Width="{Binding Percent, Converter={StaticResource PercentWidth}, ConverterParameter=420}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="110" TextAlignment="Right" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel>
+                <TextBlock Text="Способы оплаты" Classes="h2" Margin="0,0,0,12" />
+                <ItemsControl ItemsSource="{Binding PaymentBars}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="230,*,Auto" Margin="0,0,0,8">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="#1F2937" />
+                          <TextBlock Text="{Binding Extra}" Classes="muted" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Height="16" CornerRadius="4" Background="#7C3AED" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                Width="{Binding Percent, Converter={StaticResource PercentWidth}, ConverterParameter=420}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="110" TextAlignment="Right" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Обслуживание">
+        <Border Classes="card" Padding="0">
+          <Grid RowDefinitions="Auto,*">
+            <Border Background="#F3F4F6" Padding="10,8">
+              <Grid ColumnDefinitions="110,1.6*,2.5*,2*,1.2*">
+                <TextBlock Text="Дата" Classes="th" />
+                <TextBlock Grid.Column="1" Text="Торговый автомат" Classes="th" />
+                <TextBlock Grid.Column="2" Text="Выполненные работы" Classes="th" />
+                <TextBlock Grid.Column="3" Text="Проблемы" Classes="th" />
+                <TextBlock Grid.Column="4" Text="Исполнитель" Classes="th" />
+              </Grid>
+            </Border>
+            <ListBox Grid.Row="1" ItemsSource="{Binding Services}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="row">
+                    <Grid ColumnDefinitions="110,1.6*,2.5*,2*,1.2*">
+                      <TextBlock Text="{Binding ServiceDate, Converter={StaticResource DateFmt}}" Classes="td" />
+                      <TextBlock Grid.Column="1" Text="{Binding MachineName}" Classes="td" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="2" Text="{Binding WorkDescription}" Classes="td" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="3" Text="{Binding Problems}" Classes="td" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="4" Text="{Binding PerformerName}" Classes="td" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

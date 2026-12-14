@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Mobile.Views.DashboardPage"
+             x:Name="PageRoot" Title="Главная">
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="14">
+      <Label Text="{Binding Greeting}" Style="{StaticResource Title}" />
+      <Label Text="{Binding Message}" TextColor="#16A34A" FontSize="13" IsVisible="{Binding Message, Converter={StaticResource NotNull}}" />
+
+      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+        <Button Text="📷 Сфотографировать" Command="{Binding TakePhotoCommand}" Style="{StaticResource SecondaryButton}" HeightRequest="64" />
+        <Button Grid.Column="1" Text="🎥 Записать видео" Command="{Binding RecordVideoCommand}" Style="{StaticResource SecondaryButton}" HeightRequest="64" />
+        <Button Grid.Row="1" Text="📝 Создать заметку" Command="{Binding NewNoteCommand}" Style="{StaticResource SecondaryButton}" HeightRequest="64" />
+        <Button Grid.Row="1" Grid.Column="1" Text="🗂 Мои отчёты" Command="{Binding OpenReportsCommand}" Style="{StaticResource SecondaryButton}" HeightRequest="64" />
+      </Grid>
+
+      <Label Text="Назначенные наряды" FontAttributes="Bold" FontSize="17" Margin="0,6,0,0" />
+      <CollectionView ItemsSource="{Binding Orders}" SelectionMode="None">
+        <CollectionView.EmptyView>
+          <Label Text="Нет назначенных нарядов" TextColor="#6B7280" HorizontalOptions="Center" />
+        </CollectionView.EmptyView>
+        <CollectionView.ItemTemplate>
+          <DataTemplate>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+              <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding BindingContext.OpenOrderCommand, Source={x:Reference PageRoot}}" CommandParameter="{Binding .}" />
+              </Border.GestureRecognizers>
+              <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <Label Text="{Binding Number}" FontAttributes="Bold" FontSize="15" />
+                  <Label Grid.Column="1" Text="{Binding StatusCode, Converter={StaticResource StatusText}}" TextColor="White"
+                         BackgroundColor="{Binding StatusCode, Converter={StaticResource StatusColor}}" Padding="8,2" FontSize="12" />
+                </Grid>
+                <Label Text="{Binding MachineName}" FontSize="14" />
+                <Label Text="{Binding Location}" Style="{StaticResource SubTitle}" />
+                <Label Text="{Binding ScheduledDate, StringFormat='{0:dd.MM.yyyy}'}" Style="{StaticResource SubTitle}" />
+                <Label Text="{Binding TypeCode, Converter={StaticResource StatusText}}" TextColor="{Binding TypeCode, Converter={StaticResource StatusColor}}" FontSize="12" FontAttributes="Bold" />
+              </VerticalStackLayout>
+            </Border>
+          </DataTemplate>
+        </CollectionView.ItemTemplate>
+      </CollectionView>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

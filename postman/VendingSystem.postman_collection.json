@@ -1,0 +1,1371 @@
+{
+  "info": {
+    "_postman_id": "8f3c1a52-6d1e-4f0b-9a77-2c5b7f0d9e11",
+    "name": "Vending System API — модуль франчайзера",
+    "description": "Коллекция для работы с REST API информационной системы сети вендинговых аппаратов.\n\nПозволяет управлять торговыми автоматами, компаниями, пользователями и модемами, мониторить состояние сети, формировать график работ и проверять push-уведомления.\n\n**Порядок работы:**\n1. Выполните запрос «Авторизация (JWT)» — токены сохранятся в переменные коллекции.\n2. Остальные запросы используют Bearer-токен `{{accessToken}}`.\n3. Идентификаторы ТА и компании подставляются автоматически из ответов.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5080",
+      "type": "string",
+      "description": "Базовый адрес API"
+    },
+    {
+      "key": "email",
+      "value": "admin@vendset.ru",
+      "type": "string",
+      "description": "Логин пользователя"
+    },
+    {
+      "key": "password",
+      "value": "Password123!",
+      "type": "string",
+      "description": "Пароль"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string",
+      "description": "JWT-токен доступа (заполняется автоматически)"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string",
+      "description": "Токен обновления (заполняется автоматически)"
+    },
+    {
+      "key": "machineId",
+      "value": "1",
+      "type": "string",
+      "description": "ID торгового автомата"
+    },
+    {
+      "key": "companyId",
+      "value": "2",
+      "type": "string",
+      "description": "ID компании (франчайзи)"
+    },
+    {
+      "key": "workOrderId",
+      "value": "1",
+      "type": "string",
+      "description": "ID заявки на обслуживание"
+    },
+    {
+      "key": "today",
+      "value": "",
+      "type": "string",
+      "description": "Текущая дата (ГГГГ-ММ-ДД), заполняется автоматически"
+    }
+  ],
+  "item": [
+    {
+      "name": "Авторизация",
+      "description": "JWT-авторизация: вход, обновление токена, выход (инвалидация), текущий пользователь.",
+      "item": [
+        {
+          "name": "Авторизация (JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Токены получены', function () {",
+                  "    pm.expect(json.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(json.refreshToken).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Данные пользователя', function () {",
+                  "    pm.expect(json.user).to.have.property('email');",
+                  "    pm.expect(json.user.roleName).to.be.a('string');",
+                  "});",
+                  "pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', json.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "description": "POST /auth/login — вход по email (или табельному номеру) и паролю. Пароль сверяется с BCrypt-хешем, выдаётся JWT-токен доступа и токен обновления. Токены сохраняются в переменные коллекции."
+          }
+        },
+        {
+          "name": "Обновление токена",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Новый токен получен', function () { pm.expect(json.accessToken).to.be.a('string').and.not.empty; });",
+                  "pm.collectionVariables.set('accessToken', json.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', json.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh-token"
+              ],
+              "query": []
+            },
+            "description": "POST /auth/refresh-token — обмен токена обновления на новую пару токенов. Прежний токен обновления отзывается."
+          }
+        },
+        {
+          "name": "Выход (инвалидация токена)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Сессия завершена', function () { pm.expect(pm.response.json().message).to.eql('Сессия завершена'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ],
+              "query": []
+            },
+            "description": "POST /auth/logout — отзыв токена обновления (инвалидация сессии)."
+          }
+        },
+        {
+          "name": "Текущий пользователь",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Профиль пользователя', function () {",
+                  "    pm.expect(json).to.have.property('userId');",
+                  "    pm.expect(json).to.have.property('email');",
+                  "    pm.expect(json).to.have.property('roleName');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ],
+              "query": []
+            },
+            "description": "GET /auth/me — данные сотрудника по JWT-токену (ФИО, роль, компания)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Торговые автоматы",
+      "description": "CRUD-операции с торговыми автоматами, отвязка модема, экспорт и справочники.",
+      "item": [
+        {
+          "name": "Список ТА",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Структура ответа', function () {",
+                  "    pm.expect(json).to.have.property('items').that.is.an('array');",
+                  "    pm.expect(json).to.have.property('total');",
+                  "    pm.expect(json).to.have.property('page');",
+                  "    pm.expect(json).to.have.property('pageSize');",
+                  "});",
+                  "pm.test('Поля ТА: name, location, status', function () {",
+                  "    var m = json.items[0];",
+                  "    pm.expect(m).to.have.property('name');",
+                  "    pm.expect(m).to.have.property('locationAddress');",
+                  "    pm.expect(m).to.have.property('statusCode');",
+                  "    pm.expect(m).to.have.property('statusName');",
+                  "    pm.expect(m).to.have.property('serialNumber');",
+                  "    pm.expect(m).to.have.property('totalRevenue');",
+                  "});",
+                  "pm.collectionVariables.set('machineId', String(json.items[0].machineId));",
+                  "pm.collectionVariables.set('companyId', String(json.items[0].companyId));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/machines?page=1&pageSize=10&search=&companyId=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Номер страницы"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10",
+                  "description": "Количество строк на странице"
+                }
+              ]
+            },
+            "description": "GET /api/machines — список торговых автоматов с поиском, фильтрацией и пагинацией. В ответе: name, locationAddress, statusCode/statusName, совокупный доход и др. ID первого ТА сохраняется в переменную machineId."
+          }
+        },
+        {
+          "name": "Карточка ТА",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Карточка содержит связанные данные', function () {",
+                  "    pm.expect(json.machine).to.have.property('name');",
+                  "    pm.expect(json).to.have.property('inventory').that.is.an('array');",
+                  "    pm.expect(json).to.have.property('equipment').that.is.an('array');",
+                  "    pm.expect(json).to.have.property('events').that.is.an('array');",
+                  "    pm.expect(json).to.have.property('statusHistory').that.is.an('array');",
+                  "});",
+                  "pm.test('Дата следующей поверки рассчитана', function () {",
+                  "    if (json.machine.verificationIntervalMonths) pm.expect(json.machine.nextVerificationDate).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/machines/{{machineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines",
+                "{{machineId}}"
+              ],
+              "query": []
+            },
+            "description": "GET /api/machines/{id} — полная карточка ТА: реквизиты, запасы, оборудование, события, история статусов, обслуживание."
+          }
+        },
+        {
+          "name": "Создать ТА",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "pm.test('ТА создан', function () {",
+                  "    pm.expect(json).to.have.property('machineId');",
+                  "    pm.expect(json.name).to.eql('ТА-Postman Тест');",
+                  "    pm.expect(json.statusCode).to.eql('working');",
+                  "});",
+                  "pm.test('Ожидаемая дата следующей поверки = последняя поверка + интервал', function () {",
+                  "    pm.expect(json.nextVerificationDate).to.eql('2027-03-01T00:00:00');",
+                  "});",
+                  "pm.collectionVariables.set('machineId', String(json.machineId));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ТА-Postman Тест\",\n  \"companyId\": {{companyId}},\n  \"modelId\": 1,\n  \"modemId\": 9,\n  \"statusId\": 1,\n  \"connectionTypeId\": 1,\n  \"locationAddress\": \"г. Москва, ул. Тестовая, д. 1\",\n  \"locationPlace\": \"Холл\",\n  \"serialNumber\": \"PM-2026-0001\",\n  \"inventoryNumber\": \"ТА-PM01\",\n  \"manufactureDate\": \"2026-01-10\",\n  \"commissionedDate\": \"2026-01-20\",\n  \"lastVerificationDate\": \"2026-09-01\",\n  \"verificationIntervalMonths\": 6,\n  \"resourceHours\": 20000,\n  \"workedHours\": 100,\n  \"nextServiceDate\": \"2027-01-15\",\n  \"serviceDurationHours\": 2,\n  \"inventoryDate\": \"2026-12-01\",\n  \"lastVerifiedBy\": 3,\n  \"cashBalance\": 0,\n  \"notes\": \"Создан из Postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/machines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines"
+              ],
+              "query": []
+            },
+            "description": "POST /api/machines — добавление ТА. Ограничения (уникальность серийного и инвентарного номеров, диапазоны дат, время обслуживания 1–20 ч, ресурс > 0) проверяются средствами SQL; при нарушении возвращается 400/409 с понятным сообщением."
+          }
+        },
+        {
+          "name": "Создать ТА (дубликат серийного номера)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 409 Conflict', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Понятное сообщение', function () {",
+                  "    pm.expect(pm.response.json().message).to.eql('ТА с таким серийным номером уже существует');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Дубликат\",\n  \"companyId\": {{companyId}},\n  \"modelId\": 1,\n  \"statusId\": 1,\n  \"connectionTypeId\": 1,\n  \"locationAddress\": \"г. Москва\",\n  \"serialNumber\": \"PM-2026-0001\",\n  \"inventoryNumber\": \"ТА-PM99\",\n  \"manufactureDate\": \"2026-01-10\",\n  \"commissionedDate\": \"2026-01-20\",\n  \"serviceDurationHours\": 2,\n  \"workedHours\": 0,\n  \"cashBalance\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/machines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines"
+              ],
+              "query": []
+            },
+            "description": "Негативный сценарий: попытка создать ТА с уже существующим серийным номером. Ожидается 409 и сообщение «ТА с таким серийным номером уже существует»."
+          }
+        },
+        {
+          "name": "Редактировать ТА",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Изменения сохранены', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql('ТА-Postman Тест (изменён)');",
+                  "    pm.expect(json.statusCode).to.eql('service');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ТА-Postman Тест (изменён)\",\n  \"companyId\": {{companyId}},\n  \"modelId\": 1,\n  \"modemId\": 9,\n  \"statusId\": 3,\n  \"connectionTypeId\": 1,\n  \"locationAddress\": \"г. Москва, ул. Тестовая, д. 1\",\n  \"locationPlace\": \"Холл\",\n  \"serialNumber\": \"PM-2026-0001\",\n  \"inventoryNumber\": \"ТА-PM01\",\n  \"manufactureDate\": \"2026-01-10\",\n  \"commissionedDate\": \"2026-01-20\",\n  \"lastVerificationDate\": \"2026-09-01\",\n  \"verificationIntervalMonths\": 6,\n  \"resourceHours\": 20000,\n  \"workedHours\": 150,\n  \"nextServiceDate\": \"2027-01-15\",\n  \"serviceDurationHours\": 3,\n  \"inventoryDate\": \"2026-12-01\",\n  \"lastVerifiedBy\": 3,\n  \"cashBalance\": 500,\n  \"notes\": \"Изменён из Postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/machines/{{machineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines",
+                "{{machineId}}"
+              ],
+              "query": []
+            },
+            "description": "PUT /api/machines/{id} — редактирование ТА. Смена статуса фиксируется в истории изменения статусов."
+          }
+        },
+        {
+          "name": "Отвязать модем",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Модем отвязан (поле модема = null, в интерфейсе -1)', function () {",
+                  "    pm.expect(pm.response.json().modemId).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/machines/{{machineId}}/unbind-modem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines",
+                "{{machineId}}",
+                "unbind-modem"
+              ],
+              "query": []
+            },
+            "description": "POST /api/machines/{id}/unbind-modem — отвязка модема от ТА. ТА остаётся в списке, поле модема принимает значение -1."
+          }
+        },
+        {
+          "name": "Экспорт списка в CSV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Это CSV', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); });",
+                  "pm.test('Есть заголовок', function () { pm.expect(pm.response.text()).to.include('Название'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/machines/export?format=csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv",
+                  "description": "csv | html | pdf"
+                }
+              ]
+            },
+            "description": "GET /api/machines/export?format=csv|html|pdf — экспорт списка ТА."
+          }
+        },
+        {
+          "name": "Справочники",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Все справочники получены', function () {",
+                  "    ['companies','models','statuses','machineTypes','connectionTypes','countries','manufacturers','modems','engineers','roles'].forEach(function (k) {",
+                  "        pm.expect(json).to.have.property(k).that.is.an('array');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/machines/dictionaries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines",
+                "dictionaries"
+              ],
+              "query": []
+            },
+            "description": "GET /api/machines/dictionaries — справочники для форм: компании, модели, статусы, типы аппаратов, типы подключения, страны, изготовители, свободные модемы, инженеры, роли."
+          }
+        },
+        {
+          "name": "Удалить ТА",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('ТА удалён', function () { pm.expect(pm.response.json().message).to.eql('ТА удалён'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/machines/{{machineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "machines",
+                "{{machineId}}"
+              ],
+              "query": []
+            },
+            "description": "DELETE /api/machines/{id} — удаление ТА (мягкое удаление; модем освобождается)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Компании",
+      "description": "Управление компаниями (франчайзи).",
+      "item": [
+        {
+          "name": "Список компаний",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Структура компании', function () {",
+                  "    pm.expect(json).to.be.an('array').with.length.above(0);",
+                  "    pm.expect(json[0]).to.have.property('companyId');",
+                  "    pm.expect(json[0]).to.have.property('name');",
+                  "    pm.expect(json[0]).to.have.property('kind');",
+                  "    pm.expect(json[0]).to.have.property('machineCount');",
+                  "});",
+                  "pm.collectionVariables.set('companyId', String(json[1].companyId));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "companies"
+              ],
+              "query": []
+            },
+            "description": "GET /api/companies — список компаний с количеством торговых автоматов."
+          }
+        },
+        {
+          "name": "Создать компанию",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Компания создана', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql('ООО «Венд-Тест»');",
+                  "    pm.expect(json.kind).to.eql('franchisee');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ООО «Венд-Тест»\",\n  \"kind\": \"franchisee\",\n  \"inn\": \"7709999999\",\n  \"address\": \"г. Москва, ул. Новая, д. 1\",\n  \"phone\": \"+7 (495) 000-00-99\",\n  \"email\": \"test@vend-test.ru\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "companies"
+              ],
+              "query": []
+            },
+            "description": "POST /api/companies — добавление компании (франчайзи)."
+          }
+        },
+        {
+          "name": "Пользователи",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Список пользователей', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array').with.length.above(0);",
+                  "    pm.expect(json[0]).to.have.property('lastName');",
+                  "    pm.expect(json[0]).to.have.property('roleName');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": []
+            },
+            "description": "GET /api/users — список пользователей системы (роли, компании, навыки инженеров)."
+          }
+        },
+        {
+          "name": "Модемы",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Список модемов', function () {",
+                  "    pm.expect(json).to.be.an('array').with.length.above(0);",
+                  "    pm.expect(json[0]).to.have.property('imei');",
+                  "    pm.expect(json[0]).to.have.property('providerName');",
+                  "});",
+                  "// Восстанавливаем machineId (предыдущий ТА был удалён)",
+                  "var bound = json.find(function (m) { return m.machineId; });",
+                  "if (bound) pm.collectionVariables.set('machineId', String(bound.machineId));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/modems",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "modems"
+              ],
+              "query": []
+            },
+            "description": "GET /api/modems — список модемов с привязкой к ТА."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Мониторинг",
+      "description": "Монитор ТА: состояние связи, загрузка, денежные средства и статусы (генерируются API-эмулятором).",
+      "item": [
+        {
+          "name": "Состояние всех ТА",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Структура ответа монитора', function () {",
+                  "    pm.expect(json).to.have.property('items').that.is.an('array');",
+                  "    pm.expect(json).to.have.property('totalMachines');",
+                  "    pm.expect(json).to.have.property('totalCash');",
+                  "    pm.expect(json).to.have.property('extraStatuses').that.is.an('array');",
+                  "});",
+                  "pm.test('Телеметрия ТА', function () {",
+                  "    var m = json.items[0];",
+                  "    pm.expect(m).to.have.property('name');",
+                  "    pm.expect(m).to.have.property('statusCode');",
+                  "    pm.expect(m.telemetry).to.have.property('isOnline');",
+                  "    pm.expect(m.telemetry).to.have.property('cashAmount');",
+                  "    pm.expect(m.telemetry).to.have.property('loading').that.is.an('object');",
+                  "    pm.expect(m.telemetry).to.have.property('statuses').that.is.an('array');",
+                  "    pm.expect(m).to.have.property('equipment').that.is.an('array');",
+                  "    pm.expect(m).to.have.property('events').that.is.an('array');",
+                  "});",
+                  "pm.test('Итого автоматов = количество элементов', function () {",
+                  "    pm.expect(json.totalMachines).to.eql(json.items.length);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/monitor/machines?state=&connectionTypeId=&extraStatus=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitor",
+                "machines"
+              ],
+              "query": []
+            },
+            "description": "GET /api/monitor/machines — состояние всех ТА с фильтрами: общее состояние, тип подключения, дополнительный статус. Поле «Денег в автоматах» (totalCash) рассчитывается только по ТА, удовлетворяющим фильтру."
+          }
+        },
+        {
+          "name": "Состояние одного ТА",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Телеметрия получена', function () {",
+                  "    pm.expect(json).to.have.property('machineId');",
+                  "    pm.expect(json.telemetry).to.have.property('loading');",
+                  "    pm.expect(json.telemetry).to.have.property('statuses');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/monitor/machines/{{machineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitor",
+                "machines",
+                "{{machineId}}"
+              ],
+              "query": []
+            },
+            "description": "GET /api/monitor/machines/{id} — состояние связи, загрузка, денежные средства и статусы конкретного ТА."
+          }
+        },
+        {
+          "name": "Дополнительные статусы",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Справочник статусов', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array').with.length.above(0);",
+                  "    pm.expect(json[0]).to.have.property('name');",
+                  "    pm.expect(json[0]).to.have.property('extra');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/monitor/statuses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "monitor",
+                "statuses"
+              ],
+              "query": []
+            },
+            "description": "GET /api/monitor/statuses — справочник дополнительных статусов ТА (Штатный режим, Нет связи, Нет сдачи, Замятие товара, Перегрев, Низкий запас, Требуется ТО, Ошибка оплаты)."
+          }
+        },
+        {
+          "name": "Главная: сводка",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Блоки главной страницы', function () {",
+                  "    pm.expect(json).to.have.property('efficiencyPercent');",
+                  "    pm.expect(json).to.have.property('workingCount');",
+                  "    pm.expect(json).to.have.property('brokenCount');",
+                  "    pm.expect(json).to.have.property('serviceCount');",
+                  "    pm.expect(json.salesDynamics).to.be.an('array').with.lengthOf(10);",
+                  "    pm.expect(json.news).to.be.an('array');",
+                  "});",
+                  "pm.test('Эффективность = доля работающих', function () {",
+                  "    var expected = Math.round(json.workingCount * 1000 / json.totalMachines) / 10;",
+                  "    pm.expect(json.efficiencyPercent).to.eql(expected);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard"
+              ],
+              "query": []
+            },
+            "description": "GET /api/dashboard — данные главной страницы: эффективность сети, состояние сети, сводка, динамика продаж за 10 дней, новости."
+          }
+        },
+        {
+          "name": "Push-уведомления: журнал",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Журнал уведомлений', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    if (json.length > 0) {",
+                  "        pm.expect(json[0]).to.have.property('level');",
+                  "        pm.expect(json[0]).to.have.property('title');",
+                  "        pm.expect(json[0]).to.have.property('message');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": []
+            },
+            "description": "GET /api/notifications — журнал push-уведомлений (критические, предупреждения, информационные)."
+          }
+        },
+        {
+          "name": "Отправить уведомление на сервер",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Уведомление сохранено', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.level).to.eql('warning');",
+                  "    pm.expect(json.source).to.eql('desktop');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"machineId\": 1,\n  \"level\": \"warning\",\n  \"title\": \"Внимание: Заканчивается товар A1\",\n  \"message\": \"Осталось 2 шт.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": []
+            },
+            "description": "POST /api/notifications — отправка уведомления с рабочего места на сервер (для удалённого мониторинга)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "График работ",
+      "description": "Календарь ТО, расписание инженеров и заявки на обслуживание.",
+      "item": [
+        {
+          "name": "Календарь обслуживания",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('События календаря', function () {",
+                  "    pm.expect(json).to.have.property('items').that.is.an('array');",
+                  "    pm.expect(json).to.have.property('overdue').that.is.an('array');",
+                  "    pm.expect(json).to.have.property('machines').that.is.an('array');",
+                  "    if (json.items.length > 0) {",
+                  "        pm.expect(json.items[0]).to.have.property('state');",
+                  "        pm.expect(['planned','soon','overdue']).to.include(json.items[0].state);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenance/calendar?machineId=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenance",
+                "calendar"
+              ],
+              "query": []
+            },
+            "description": "GET /api/maintenance/calendar — события календаря ТО: плановая поверка (дата последней проверки + межповерочный интервал), плановое обслуживание, ТО по наработке (80–90 % ресурса). Состояния: planned (зелёный), soon (жёлтый, менее 5 дней), overdue (красный)."
+          }
+        },
+        {
+          "name": "Расписание сотрудников",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Инженеры и заявки', function () {",
+                  "    pm.expect(json).to.have.property('engineers').that.is.an('array').with.length.above(0);",
+                  "    pm.expect(json).to.have.property('orders').that.is.an('array');",
+                  "    pm.expect(json.engineers[0]).to.have.property('models');",
+                  "    pm.expect(json.engineers[0]).to.have.property('weekHours');",
+                  "});",
+                  "if (json.orders.length > 0) pm.collectionVariables.set('workOrderId', String(json.orders[0].workOrderId));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/schedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schedule"
+              ],
+              "query": []
+            },
+            "description": "GET /api/schedule — расписание сотрудников на неделю: нагрузка по дням, перечень заявок, предупреждения о перегрузке (> 10 ч/день)."
+          }
+        },
+        {
+          "name": "Сформировать заявки на день",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Заявки сформированы', function () { pm.expect(pm.response.json()).to.have.property('created'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders/generate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders",
+                "generate"
+              ],
+              "query": []
+            },
+            "description": "POST /api/work-orders/generate — ежедневная проверка календаря ТО и автоматическое формирование заявок со статусом «Новая»."
+          }
+        },
+        {
+          "name": "Распределить заявки на день",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Результат распределения', function () {",
+                  "    pm.expect(json).to.have.property('assigned');",
+                  "    pm.expect(json).to.have.property('moved');",
+                  "    pm.expect(json).to.have.property('unassigned');",
+                  "    pm.expect(json).to.have.property('warnings').that.is.an('array');",
+                  "});",
+                  "pm.test('Назначены исполнители', function () {",
+                  "    json.orders.forEach(function (o) { pm.expect(o.engineerId).to.be.a('number'); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders",
+                "assign"
+              ],
+              "query": []
+            },
+            "description": "POST /api/work-orders/assign — распределение заявок на текущий день с учётом нагрузки (1 ч на дорогу до точки и 1 ч обратно + время обслуживания), навыков инженера (перечень моделей) и лимита 10 ч/день. При перегрузке часть задач переносится на следующие дни."
+          }
+        },
+        {
+          "name": "Аварийная заявка",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Исполнитель назначен в тот же день', function () {",
+                  "    pm.expect(json.order.typeCode).to.eql('emergency');",
+                  "    pm.expect(json.order.engineerId).to.be.a('number');",
+                  "    pm.expect(json.order.priority).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"machineId\": 7,\n  \"typeId\": 2,\n  \"priority\": 1,\n  \"scheduledDate\": \"{{today}}\",\n  \"description\": \"Авария: сбой терминала оплаты\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders"
+              ],
+              "query": []
+            },
+            "description": "POST /api/work-orders — создание заявки. Для типа «Авария» (typeId = 2) исполнитель назначается в этот же день, плановые задачи сотрудника переносятся на следующие дни."
+          }
+        },
+        {
+          "name": "Переназначить заявку (drag-and-drop)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Заявка переназначена', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.order.engineerId).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"engineerId\": 4,\n  \"date\": \"{{today}}\",\n  \"startHour\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders/{{workOrderId}}/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders",
+                "{{workOrderId}}",
+                "assign"
+              ],
+              "query": []
+            },
+            "description": "PUT /api/work-orders/{id}/assign — ручное перераспределение заявки между сотрудниками (drag-and-drop в интерфейсе). Проверяются навыки инженера и перегрузка."
+          }
+        },
+        {
+          "name": "Сформировать (подтвердить расписание)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Заявки переведены в работу', function () {",
+                  "    pm.expect(json).to.have.property('updated');",
+                  "    json.orders.forEach(function (o) {",
+                  "        if (o.engineerId) pm.expect(o.statusCode).to.eql('in_progress');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/work-orders/commit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "work-orders",
+                "commit"
+              ],
+              "query": []
+            },
+            "description": "POST /api/work-orders/commit — «Сформировать»: заявки переводятся в статус «В работе», оборудование — «В ремонте/на обслуживании». Изменения сохраняются в историю статусов."
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "var d = new Date();",
+          "pm.collectionVariables.set('today', d.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ]
+}

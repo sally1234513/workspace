@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Mobile.Views.NoteEditPage"
+             Title="Заметка">
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="12">
+      <Entry Text="{Binding NoteTitle}" Placeholder="Заголовок заметки" />
+      <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+        <HorizontalStackLayout Spacing="8">
+          <Button Text="B" Command="{Binding BoldCommand}" Style="{StaticResource SecondaryButton}" WidthRequest="48" FontAttributes="Bold" />
+          <Button Text="• Список" Command="{Binding ListCommand}" Style="{StaticResource SecondaryButton}" WidthRequest="100" />
+          <Button Text="Фото" Command="{Binding AttachPhotoCommand}" Style="{StaticResource SecondaryButton}" WidthRequest="90" />
+          <Button Text="Видео" Command="{Binding AttachVideoCommand}" Style="{StaticResource SecondaryButton}" WidthRequest="90" />
+          <Button Text="🎤 Голос" Command="{Binding VoiceCommand}" Style="{StaticResource SecondaryButton}" WidthRequest="110" />
+        </HorizontalStackLayout>
+      </ScrollView>
+      <Border Style="{StaticResource Card}">
+        <Editor Text="{Binding Body}" Placeholder="Текст заметки..." HeightRequest="260" />
+      </Border>
+      <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attachments}" Spacing="2">
+        <BindableLayout.ItemTemplate>
+          <DataTemplate>
+            <Label Text="{Binding StringFormat='📎 {0}'}" FontSize="13" />
+          </DataTemplate>
+        </BindableLayout.ItemTemplate>
+      </VerticalStackLayout>
+      <Label Text="{Binding Message}" TextColor="#16A34A" IsVisible="{Binding Message, Converter={StaticResource NotNull}}" />
+      <Button Text="Сохранить" Command="{Binding SaveCommand}" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

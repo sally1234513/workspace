@@ -1,0 +1,88 @@
+is_global = true
+build_property.EnableAotAnalyzer = 
+build_property.EnableSingleFileAnalyzer = true
+build_property.EnableTrimAnalyzer = false
+build_property.IncludeAllContentForSelfExtract = 
+build_property.MvvmToolkitEnableINotifyPropertyChangingSupport = true
+build_property._MvvmToolkitIsUsingWindowsRuntimePack = false
+build_property.CsWinRTComponent = 
+build_property.CsWinRTAotOptimizerEnabled = 
+build_property.CsWinRTAotWarningLevel = 
+build_property.TargetFramework = net8.0-android34.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = false
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = Vending.Mobile
+build_property.ProjectDir = /home/user/workspace/src/Vending.Mobile/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+
+[/home/user/workspace/src/Vending.Mobile/App.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.App.xaml
+build_metadata.AdditionalFiles.TargetPath = App.xaml
+build_metadata.AdditionalFiles.RelativePath = App.xaml
+
+[/home/user/workspace/src/Vending.Mobile/AppShell.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.AppShell.xaml
+build_metadata.AdditionalFiles.TargetPath = AppShell.xaml
+build_metadata.AdditionalFiles.RelativePath = AppShell.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/DashboardPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.DashboardPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/DashboardPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/DashboardPage.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/LoginPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.LoginPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/LoginPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/LoginPage.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/NoteEditPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.NoteEditPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/NoteEditPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/NoteEditPage.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/NotesPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.NotesPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/NotesPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/NotesPage.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/OrderDetailPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.OrderDetailPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/OrderDetailPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/OrderDetailPage.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/OrdersPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.OrdersPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/OrdersPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/OrdersPage.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/ProfilePage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.ProfilePage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/ProfilePage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/ProfilePage.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/ProtocolPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.ProtocolPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/ProtocolPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/ProtocolPage.xaml
+
+[/home/user/workspace/src/Vending.Mobile/Views/ReportsPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = Vending.Mobile.Views.ReportsPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views/ReportsPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views/ReportsPage.xaml

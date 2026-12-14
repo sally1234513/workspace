@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Mobile.Views.ProtocolPage"
+             Title="Протокол осмотра">
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="12">
+      <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="4">
+          <Label Text="Протокол осмотра ТА" FontAttributes="Bold" FontSize="18" />
+          <Label Text="{Binding Location, StringFormat='Место размещения: {0}'}" FontSize="13" />
+          <Label Text="{Binding ModelName, StringFormat='Модель ТА: {0}'}" FontSize="13" />
+          <Label Text="{Binding InspectionDate, StringFormat='Дата осмотра: {0}'}" FontSize="13" />
+          <Label Text="{Binding EngineerName, StringFormat='ФИО сотрудника: {0}'}" FontSize="13" />
+          <Label Text="Аварийное обслуживание" TextColor="#DC2626" FontAttributes="Bold" IsVisible="{Binding IsEmergency}" />
+          <Label Text="Плановое техническое обслуживание" TextColor="#2563EB" FontAttributes="Bold"
+                 IsVisible="{Binding IsEmergency, Converter={StaticResource Not}}" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Label Text="Чек-лист осмотра" FontAttributes="Bold" FontSize="16" />
+      <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="10">
+        <BindableLayout.ItemTemplate>
+          <DataTemplate>
+            <Border Style="{StaticResource Card}">
+              <VerticalStackLayout Spacing="6">
+                <Label Text="{Binding Label}" FontAttributes="Bold" FontSize="14" />
+                <Editor Text="{Binding Value}" Placeholder="Результат / комментарий" HeightRequest="80" />
+                <HorizontalStackLayout Spacing="8">
+                  <CheckBox IsChecked="{Binding IsDone}" />
+                  <Label Text="Выполнено" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+              </VerticalStackLayout>
+            </Border>
+          </DataTemplate>
+        </BindableLayout.ItemTemplate>
+      </VerticalStackLayout>
+
+      <Border Style="{StaticResource Card}" IsVisible="{Binding IsEmergency, Converter={StaticResource Not}}">
+        <VerticalStackLayout Spacing="6">
+          <Label Text="Показания счётчика (целое число до 65000)" FontAttributes="Bold" />
+          <Entry Text="{Binding CounterText}" Keyboard="Numeric" Placeholder="Например, 15432" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="6">
+          <Label Text="{Binding Photos.Count, StringFormat='Фото оборудования ({0})'}" FontAttributes="Bold" />
+          <Label Text="Для планового ТО - не менее 4 фотографий" Style="{StaticResource SubTitle}" />
+          <VerticalStackLayout BindableLayout.ItemsSource="{Binding Photos}" Spacing="2">
+            <BindableLayout.ItemTemplate>
+              <DataTemplate>
+                <Label Text="{Binding StringFormat='• {0}'}" FontSize="13" />
+              </DataTemplate>
+            </BindableLayout.ItemTemplate>
+          </VerticalStackLayout>
+          <Button Text="📷 Сделать фото" Command="{Binding TakePhotoCommand}" Style="{StaticResource SecondaryButton}" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="6">
+          <Label Text="Электронная подпись клиента" FontAttributes="Bold" />
+          <Entry Text="{Binding Signature}" Placeholder="ФИО подписавшего" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Label Text="{Binding Message}" TextColor="#16A34A" IsVisible="{Binding Message, Converter={StaticResource NotNull}}" />
+      <Button Text="Сохранить протокол" Command="{Binding SaveCommand}" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

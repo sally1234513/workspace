@@ -1,0 +1,74 @@
+@model MachinesViewModel
+@inject IStringLocalizer<SharedResource> L
+@{
+    ViewData["Title"] = L["Machines"];
+}
+
+<div class="row g-3">
+    <div class="col-xl-4">
+        <div class="card vs-card h-100">
+            <div class="card-header bg-white fw-semibold">@L["Import"]</div>
+            <div class="card-body">
+                <p class="text-muted small mb-2">@L["ChooseFile"]. @L["Sample"]:
+                    <a href="/Machines/Sample?type=xlsx">.xlsx</a> ·
+                    <a href="/Machines/Sample?type=csv">.csv</a>
+                </p>
+                <input type="file" class="form-control mb-3" id="importFile" accept=".xlsx,.csv" />
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" id="btnCheck">@L["Check"]</button>
+                    <button class="btn btn-primary" id="btnUpload" disabled>@L["Upload"]</button>
+                </div>
+                <div id="importResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8">
+        <div class="card vs-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">@L["MachinesList"] <span class="badge bg-secondary">@Model.Machines.Count</span></span>
+                <form method="get" class="d-flex gap-2">
+                    <input class="form-control form-control-sm" name="search" value="@Model.Search" placeholder="@L["Search"]" style="width:220px" />
+                    <button class="btn btn-sm btn-outline-secondary">@L["Apply"]</button>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0" id="machinesTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>@L["Name"]</th>
+                            <th>@L["Model"]</th>
+                            <th>@L["Company"]</th>
+                            <th>@L["Serial"]</th>
+                            <th>@L["Inventory"]</th>
+                            <th>@L["Address"]</th>
+                            <th>@L["Status"]</th>
+                            <th>@L["Commissioned"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.Machines)
+                        {
+                            <tr>
+                                <td>@m.MachineId</td>
+                                <td class="fw-semibold">@m.Name</td>
+                                <td>@m.ModelName</td>
+                                <td>@m.CompanyName</td>
+                                <td>@m.SerialNumber</td>
+                                <td>@m.InventoryNumber</td>
+                                <td>@m.LocationAddress @(string.IsNullOrEmpty(m.LocationPlace) ? "" : $", {m.LocationPlace}")</td>
+                                <td><span class="badge" style="background:@m.StatusColor">@m.StatusName</span></td>
+                                <td>@m.CommissionedDate.ToString("dd.MM.yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/import.js" asp-append-version="true"></script>
+}

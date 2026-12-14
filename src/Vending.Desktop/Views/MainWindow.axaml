@@ -1,0 +1,117 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Vending.Desktop.Views.MainWindow"
+        Title="ВендСеть — Личный кабинет франчайзера"
+        Width="1440" Height="900" MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="Auto,*">
+
+    <!-- Боковая панель -->
+    <Border x:Name="Sidebar" Grid.Column="0" Background="#0F172A" Classes.collapsed="{Binding IsSidebarCollapsed}">
+      <Border.Styles>
+        <Style Selector="Border#Sidebar">
+          <Setter Property="Width" Value="250" />
+        </Style>
+        <Style Selector="Border#Sidebar.collapsed">
+          <Setter Property="Width" Value="68" />
+        </Style>
+      </Border.Styles>
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" Height="60" ColumnDefinitions="Auto,*">
+          <Button x:Name="ToggleButton" Classes="menu icon" Content="☰" Margin="16,0,0,0" VerticalAlignment="Center" Click="OnToggleSidebar" />
+          <TextBlock Grid.Column="1" Text="ВендСеть" Foreground="White" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0"
+                     IsVisible="{Binding IsSidebarCollapsed, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+        </Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding Menu}" Margin="10,4">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="0,0,0,2">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Button Classes="menu" Classes.selected="{Binding IsSelected}" Command="{Binding NavigateCommand}" HorizontalAlignment="Stretch">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding Icon}" Width="20" TextAlignment="Center" FontSize="15" />
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center"
+                                   IsVisible="{Binding $parent[Window].DataContext.IsSidebarCollapsed, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                      </StackPanel>
+                    </Button>
+                    <Button Grid.Column="1" Classes="menu icon" Content="▾" Command="{Binding ToggleCommand}"
+                            IsVisible="{Binding HasChildren}" Padding="4,3" Margin="0,0,2,0" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Children}" IsVisible="{Binding IsExpanded}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Classes="menu sub" Classes.selected="{Binding IsSelected}" Command="{Binding NavigateCommand}"
+                                Content="{Binding Title}" HorizontalAlignment="Stretch" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- Основная область -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Height="60">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding PageTitle}" Classes="h1" VerticalAlignment="Center" Margin="24,0" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="0,0,20,0" VerticalAlignment="Center">
+            <Border Width="38" Height="38" CornerRadius="19" Background="#2563EB" ClipToBounds="True">
+              <Grid>
+                <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Image Source="{Binding UserPhoto}" Stretch="UniformToFill" />
+              </Grid>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding User.ShortName}" FontWeight="SemiBold" Foreground="#111827" />
+              <TextBlock Text="{Binding User.RoleName}" Classes="muted" />
+            </StackPanel>
+            <Button x:Name="ProfileButton" Classes="ghost icon" Content="▾" Click="OnProfileMenuClick" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Выпадающее меню профиля -->
+      <Popup x:Name="ProfilePopup" PlacementTarget="{Binding #ProfileButton}" Placement="BottomEdgeAlignedRight" IsLightDismissEnabled="True">
+        <Border Classes="card" Width="230" Padding="8" Margin="0,6,20,0" BoxShadow="0 8 24 0 #22000000">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding User.FullName}" FontWeight="SemiBold" Margin="8,4" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding User.Email}" Classes="muted" Margin="8,0,8,6" />
+            <Button Classes="ghost" Content="Профиль сотрудника" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnProfileClick" />
+            <Button Classes="ghost" Content="Выйти из системы" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnLogoutClick" />
+          </StackPanel>
+        </Border>
+      </Popup>
+
+      <!-- Содержимое выбранного раздела -->
+      <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Margin="24,20,24,20" />
+
+      <!-- Push-уведомления (toast) -->
+      <ItemsControl Grid.Row="1" ItemsSource="{Binding Notifications.Active}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,24,24">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{Binding Background}" CornerRadius="12" Padding="14,12" Width="400" Margin="0,8,0,0" BoxShadow="0 8 24 0 #44000000">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="{Binding Icon}" FontSize="24" Foreground="White" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="White" FontSize="13.5" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Message}" Foreground="#FFFFFF" Opacity="0.92" FontSize="12.5" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                    <Button Content="Понятно" Command="{Binding AckCommand}" IsVisible="{Binding RequiresAck}" Padding="10,4" FontSize="12" />
+                    <TextBlock Text="{Binding Seconds, StringFormat='автозакрытие через {0} с'}" Foreground="White" Opacity="0.85" FontSize="11" VerticalAlignment="Center" />
+                  </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="2" Content="×" Command="{Binding CloseCommand}" Background="Transparent" Foreground="White" BorderThickness="0"
+                        FontSize="20" Padding="6,0" VerticalAlignment="Top" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+  </Grid>
+</Window>

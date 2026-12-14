@@ -1,0 +1,45 @@
+:root { --vs-primary: #2563eb; --vs-dark: #0f172a; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; background: #f3f4f6; font-size: 14px; color: #1f2937; }
+.vs-navbar { background: var(--vs-dark); }
+.vs-logo { display: inline-flex; width: 30px; height: 30px; border-radius: 8px; background: var(--vs-primary); color: #fff; font-weight: 700; align-items: center; justify-content: center; }
+.vs-logo-lg { width: 46px; height: 46px; font-size: 24px; border-radius: 12px; }
+.vs-navbar .nav-link { color: #cbd5e1; }
+.vs-navbar .nav-link.active, .vs-navbar .nav-link:hover { color: #fff; }
+.vs-badge-https { background: #16a34a; font-size: 11px; }
+.vs-card { border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.vs-card .card-header { border-bottom: 1px solid #eef0f3; border-radius: 12px 12px 0 0; }
+.vs-footer { text-align: center; color: #6b7280; font-size: 12px; padding: 14px; border-top: 1px solid #e5e7eb; background: #fff; margin-top: 24px; }
+.vs-login-body { background: linear-gradient(160deg, #0f172a 0%, #1e293b 45%, #f3f4f6 45%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.vs-login-card { width: 400px; background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.vs-login-hint { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; }
+.vs-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 3px 0 6px; }
+.vs-dot.planned, .cal-event.planned, td.planned { background: #16a34a; }
+.vs-dot.soon, .cal-event.soon, td.soon { background: #f59e0b; }
+.vs-dot.overdue, .cal-event.overdue, td.overdue { background: #dc2626; }
+
+/* Календарь */
+.cal-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.cal-table th { background: #f8fafc; font-size: 12px; color: #374151; padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: center; }
+.cal-day { height: 104px; vertical-align: top; border: 1px solid #eef0f3; padding: 4px 6px; }
+.cal-day.cal-out { background: #fafafa; color: #9ca3af; }
+.cal-day.cal-today { background: #eff6ff; }
+.cal-daynum { font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 3px; }
+.cal-event { color: #fff; font-size: 11px; border-radius: 6px; padding: 2px 6px; margin-bottom: 3px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-more { font-size: 11px; color: #6b7280; }
+.cal-mini-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
+.cal-mini-table th { font-weight: 500; color: #6b7280; text-align: center; padding: 3px 0; }
+.cal-mini-table td { text-align: center; padding: 3px 0; border-radius: 4px; }
+.cal-mini-table td.cal-out { color: #cbd5e1; }
+.cal-mini-table td.cal-today { outline: 2px solid #2563eb; }
+.cal-mini-table td.planned, .cal-mini-table td.soon, .cal-mini-table td.overdue { color: #fff; font-weight: 600; }
+
+/* График работ */
+.order-card { background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid #2563eb; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; cursor: grab; font-size: 12px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.order-card.emergency { border-left-color: #dc2626; background: #fef2f2; }
+.order-card.monitoring { border-left-color: #6b7280; }
+.order-card.dragging { opacity: .5; }
+.vs-drop-area { min-height: 220px; }
+.drop-zone.drop-hover { outline: 2px dashed #2563eb; outline-offset: -3px; background: #eff6ff; }
+.vs-week-table td { vertical-align: top; min-width: 120px; }
+.vs-week-table th { text-align: center; font-size: 12px; }
+.vs-overload { background: #fef2f2; }

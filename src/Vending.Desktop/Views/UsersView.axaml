@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Desktop.Views.UsersView">
+  <Grid ColumnDefinitions="*,380">
+    <Border Classes="card" Padding="0" Margin="0,0,12,0">
+      <Grid RowDefinitions="Auto,*">
+        <Border Background="#F3F4F6" Padding="10,8">
+          <Grid ColumnDefinitions="40,1.6*,1.8*,1.2*,1.2*,80">
+            <TextBlock Text="ID" Classes="th" />
+            <TextBlock Grid.Column="1" Text="ФИО" Classes="th" />
+            <TextBlock Grid.Column="2" Text="Email" Classes="th" />
+            <TextBlock Grid.Column="3" Text="Роль" Classes="th" />
+            <TextBlock Grid.Column="4" Text="Компания" Classes="th" />
+            <TextBlock Grid.Column="5" Text="Действия" Classes="th" />
+          </Grid>
+        </Border>
+        <ListBox Grid.Row="1" ItemsSource="{Binding Items}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="row">
+                <Grid ColumnDefinitions="40,1.6*,1.8*,1.2*,1.2*,80">
+                  <TextBlock Text="{Binding UserId}" Classes="td" />
+                  <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                    <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Phone}" Classes="muted" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                    <TextBlock Text="{Binding Email}" Classes="td" />
+                    <TextBlock Text="{Binding EmployeeNumber}" Classes="muted" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Text="{Binding RoleName}" Classes="td" />
+                  <TextBlock Grid.Column="4" Text="{Binding CompanyName}" Classes="td" TextWrapping="Wrap" />
+                  <StackPanel Grid.Column="5" Orientation="Horizontal">
+                    <Button Classes="ghost icon" Content="✎" Command="{Binding $parent[ListBox].DataContext.EditCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="ghost icon" Content="✕" Foreground="#DC2626" Command="{Binding $parent[ListBox].DataContext.DeleteCommand}" CommandParameter="{Binding}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+
+    <Border Grid.Column="1" Classes="card">
+      <ScrollViewer>
+        <StackPanel Spacing="8">
+          <TextBlock Text="Карточка пользователя" Classes="h2" />
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <StackPanel>
+              <TextBlock Text="Фамилия" Classes="muted" />
+              <TextBox Text="{Binding LastName}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="Имя" Classes="muted" />
+              <TextBox Text="{Binding FirstName}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Отчество" Classes="muted" />
+              <TextBox Text="{Binding MiddleName}" />
+            </StackPanel>
+          </Grid>
+          <StackPanel>
+            <TextBlock Text="Email (логин)" Classes="muted" />
+            <TextBox Text="{Binding Email}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <StackPanel>
+              <TextBlock Text="Телефон" Classes="muted" />
+              <TextBox Text="{Binding Phone}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="Табельный номер" Classes="muted" />
+              <TextBox Text="{Binding EmployeeNumber}" />
+            </StackPanel>
+          </Grid>
+          <StackPanel>
+            <TextBlock Text="Компания" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Companies}" SelectedItem="{Binding Company}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Роль" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding IsEngineer}">
+            <TextBlock Text="Модели, которые может обслуживать инженер" Classes="muted" Margin="0,0,0,4" />
+            <ItemsControl ItemsSource="{Binding Models}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Margin="0,0,12,4" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Пароль (оставьте пустым, чтобы не менять)" Classes="muted" />
+            <TextBox Text="{Binding Password}" PasswordChar="●" />
+          </StackPanel>
+          <CheckBox Content="Учётная запись активна" IsChecked="{Binding IsActive}" />
+          <TextBlock Text="{Binding Message}" Foreground="#16A34A" />
+          <TextBlock Text="{Binding StatusMessage}" Foreground="#DC2626" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Сохранить" Classes="primary" Command="{Binding SaveCommand}" />
+            <Button Content="Новый" Command="{Binding NewCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,49 @@
+@model LoginViewModel
+@inject IStringLocalizer<SharedResource> L
+@{
+    ViewData["Title"] = L["Login"];
+    Layout = null;
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture.TwoLetterISOLanguageName ?? "ru";
+}
+<!DOCTYPE html>
+<html lang="@culture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L["Login"] — @L["AppName"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="vs-login-body">
+    <div class="vs-login-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="vs-logo vs-logo-lg">V</span>
+            <div>
+                <h4 class="mb-0 fw-bold">@L["AppName"]</h4>
+                <div class="text-muted small">@L["Welcome"]</div>
+            </div>
+        </div>
+        <h5 class="fw-semibold mb-3">@L["Login"]</h5>
+        <form method="post" asp-controller="Account" asp-action="Login">
+            <div class="mb-3">
+                <label class="form-label text-muted small">@L["Email"]</label>
+                <input class="form-control" name="Email" id="email" value="@Model.Email" placeholder="admin@vendset.ru" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-muted small">@L["Password"]</label>
+                <input class="form-control" type="password" name="Password" id="password" required />
+            </div>
+            @if (!string.IsNullOrEmpty(Model.Error))
+            {
+                <div class="alert alert-danger py-2 small" id="loginError">@Model.Error</div>
+            }
+            <button class="btn btn-primary w-100 py-2" type="submit" id="loginBtn">@L["SignIn"]</button>
+        </form>
+        <div class="vs-login-hint mt-3 small text-muted">@L["LoginHint"]</div>
+        <div class="text-center mt-3">
+            <a href="/Home/SetLanguage?culture=ru&returnUrl=%2FAccount%2FLogin" class="small text-decoration-none">Русский</a> ·
+            <a href="/Home/SetLanguage?culture=en&returnUrl=%2FAccount%2FLogin" class="small text-decoration-none">English</a>
+        </div>
+    </div>
+</body>
+</html>

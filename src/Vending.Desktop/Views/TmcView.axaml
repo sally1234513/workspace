@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Desktop.Views.TmcView">
+  <Grid RowDefinitions="Auto,*">
+    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,12">
+      <TextBlock Text="Учёт товарно-материальных ценностей" Classes="h2" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding Message}" Foreground="#16A34A" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding StatusMessage}" Foreground="#DC2626" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTab}">
+      <TabItem Header="Остатки ТМЦ">
+        <Border Classes="card" Padding="0">
+          <Grid RowDefinitions="Auto,*">
+            <Border Background="#F3F4F6" Padding="10,8">
+              <Grid ColumnDefinitions="2.2*,1.3*,70,100,110,110,140">
+                <TextBlock Text="Наименование" Classes="th" />
+                <TextBlock Grid.Column="1" Text="Категория" Classes="th" />
+                <TextBlock Grid.Column="2" Text="Ед." Classes="th" />
+                <TextBlock Grid.Column="3" Text="Остаток" Classes="th" />
+                <TextBlock Grid.Column="4" Text="Мин. запас" Classes="th" />
+                <TextBlock Grid.Column="5" Text="Цена" Classes="th" />
+                <TextBlock Grid.Column="6" Text="Статус" Classes="th" />
+              </Grid>
+            </Border>
+            <ListBox Grid.Row="1" ItemsSource="{Binding Items}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="row">
+                    <Grid ColumnDefinitions="2.2*,1.3*,70,100,110,110,140">
+                      <TextBlock Text="{Binding Name}" Classes="td" FontWeight="SemiBold" />
+                      <TextBlock Grid.Column="1" Text="{Binding CategoryName}" Classes="td" />
+                      <TextBlock Grid.Column="2" Text="{Binding Unit}" Classes="td" />
+                      <TextBlock Grid.Column="3" Text="{Binding Quantity}" Classes="td" FontWeight="SemiBold" />
+                      <TextBlock Grid.Column="4" Text="{Binding MinQuantity}" Classes="td" />
+                      <TextBlock Grid.Column="5" Text="{Binding Price, Converter={StaticResource Money}}" Classes="td" />
+                      <StackPanel Grid.Column="6">
+                        <Border Classes="chip" Background="#DC2626" HorizontalAlignment="Left" IsVisible="{Binding NeedsRestock}">
+                          <TextBlock Text="Пополнить" Foreground="White" FontSize="11" />
+                        </Border>
+                        <Border Classes="chip" Background="#16A34A" HorizontalAlignment="Left" IsVisible="{Binding NeedsRestock, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                          <TextBlock Text="В норме" Foreground="White" FontSize="11" />
+                        </Border>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+      </TabItem>
+
+      <TabItem Header="Движения ТМЦ">
+        <Grid RowDefinitions="Auto,*">
+          <Border Classes="card" Padding="12" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <StackPanel Width="260">
+                <TextBlock Text="ТМЦ" Classes="muted" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Width="150">
+                <TextBlock Text="Тип движения" Classes="muted" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding MovementTypes}" SelectedItem="{Binding SelectedType}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Width="110">
+                <TextBlock Text="Количество" Classes="muted" Margin="0,0,0,4" />
+                <TextBox Text="{Binding Quantity}" />
+              </StackPanel>
+              <StackPanel Width="250">
+                <TextBlock Text="Торговый автомат" Classes="muted" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding Machines}" SelectedItem="{Binding SelectedMachine}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Width="220">
+                <TextBlock Text="Комментарий" Classes="muted" Margin="0,0,0,4" />
+                <TextBox Text="{Binding Comment}" Watermark="Причина / основание" />
+              </StackPanel>
+              <Button Content="Зарегистрировать" Classes="primary" Command="{Binding AddMovementCommand}" VerticalAlignment="Bottom" Height="34" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Row="1" Classes="card" Padding="0">
+            <Grid RowDefinitions="Auto,*">
+              <Border Background="#F3F4F6" Padding="10,8">
+                <Grid ColumnDefinitions="130,2*,110,90,1.6*,1.2*,1.6*">
+                  <TextBlock Text="Дата" Classes="th" />
+                  <TextBlock Grid.Column="1" Text="ТМЦ" Classes="th" />
+                  <TextBlock Grid.Column="2" Text="Тип" Classes="th" />
+                  <TextBlock Grid.Column="3" Text="Кол-во" Classes="th" />
+                  <TextBlock Grid.Column="4" Text="ТА" Classes="th" />
+                  <TextBlock Grid.Column="5" Text="Сотрудник" Classes="th" />
+                  <TextBlock Grid.Column="6" Text="Комментарий" Classes="th" />
+                </Grid>
+              </Border>
+              <ListBox Grid.Row="1" ItemsSource="{Binding Movements}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Classes="row">
+                      <Grid ColumnDefinitions="130,2*,110,90,1.6*,1.2*,1.6*">
+                        <TextBlock Text="{Binding MovedAt, Converter={StaticResource DateFmt}, ConverterParameter='dd.MM.yyyy HH:mm'}" Classes="td" />
+                        <TextBlock Grid.Column="1" Text="{Binding ItemName}" Classes="td" />
+                        <TextBlock Grid.Column="2" Text="{Binding MovementType, Converter={StaticResource MoveType}}" Classes="td" />
+                        <TextBlock Grid.Column="3" Text="{Binding Quantity}" Classes="td" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="{Binding MachineName}" Classes="td" />
+                        <TextBlock Grid.Column="5" Text="{Binding UserName}" Classes="td" />
+                        <TextBlock Grid.Column="6" Text="{Binding Comment}" Classes="td" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Desktop.Views.MachinesView">
+  <Grid ColumnDefinitions="240,*">
+
+    <!-- Папки по франчайзи -->
+    <Border Classes="card" Margin="0,0,12,0" Padding="10">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Папки (по франчайзи)" Classes="h2" Margin="6,4,6,10" />
+        <ListBox ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                <Border Width="14" Height="11" CornerRadius="2" Background="#F59E0B" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5" />
+                <TextBlock Grid.Column="2" Text="{Binding Count}" Classes="muted" VerticalAlignment="Center" Margin="6,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+      <!-- Панель инструментов -->
+      <Border Classes="card" Padding="12" Margin="0,0,0,10">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBox Width="240" Text="{Binding Search}" Watermark="Фильтр по названию автомата" />
+          <Button Content="Найти" Command="{Binding SearchCommand}" />
+          <TextBlock Text="Строк:" Classes="muted" VerticalAlignment="Center" Margin="6,0,0,0" />
+          <ComboBox ItemsSource="{Binding PageSizes}" SelectedItem="{Binding PageSize}" Width="76" />
+          <Button Content="Таблица" Command="{Binding SetTableViewCommand}" Classes.primary="{Binding IsTileView, Converter={StaticResource InvBool}}" />
+          <Button Content="Плитка" Command="{Binding SetTileViewCommand}" Classes.primary="{Binding IsTileView}" />
+          <Button Content="+ Добавить ТА" Classes="primary" Command="{Binding AddCommand}" />
+          <TextBlock Text="Экспорт:" Classes="muted" VerticalAlignment="Center" Margin="6,0,0,0" />
+          <Button Content="CSV" Command="{Binding ExportCommand}" CommandParameter="csv" Padding="10,7" />
+          <Button Content="PDF" Command="{Binding ExportCommand}" CommandParameter="pdf" Padding="10,7" />
+          <Button Content="HTML" Command="{Binding ExportCommand}" CommandParameter="html" Padding="10,7" />
+        </StackPanel>
+      </Border>
+
+      <!-- Таблица / плитка -->
+      <Border Grid.Row="1" Classes="card" Padding="0">
+        <Grid RowDefinitions="Auto,*">
+          <Border Background="#F3F4F6" Padding="10,8" IsVisible="{Binding IsTileView, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+            <Grid ColumnDefinitions="40,1.7*,1.1*,1.4*,1.1*,2*,95,112">
+              <TextBlock Text="ID" Classes="th" />
+              <TextBlock Grid.Column="1" Text="Название автомата" Classes="th" />
+              <TextBlock Grid.Column="2" Text="Модель" Classes="th" />
+              <TextBlock Grid.Column="3" Text="Компания" Classes="th" />
+              <TextBlock Grid.Column="4" Text="Модем" Classes="th" />
+              <TextBlock Grid.Column="5" Text="Адрес / место" Classes="th" />
+              <TextBlock Grid.Column="6" Text="В работе с" Classes="th" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="7" Text="Действия" Classes="th" />
+            </Grid>
+          </Border>
+
+          <ListBox Grid.Row="1" ItemsSource="{Binding Items}" IsVisible="{Binding IsTileView, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="row">
+                  <Grid ColumnDefinitions="40,1.7*,1.1*,1.4*,1.1*,2*,95,112">
+                    <TextBlock Text="{Binding MachineId}" Classes="td" />
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Width="9" Height="9" Fill="{Binding StatusColor, Converter={StaticResource StrBrush}}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" Foreground="#111827" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding StatusName}" Classes="muted" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding ModelName}" Classes="td" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="3" Text="{Binding CompanyName}" Classes="td" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="4" Text="{Binding ModemImei, Converter={StaticResource ModemText}}" Classes="td" Margin="0,0,8,0" />
+                    <StackPanel Grid.Column="5" Margin="0,0,8,0">
+                      <TextBlock Text="{Binding LocationAddress}" Classes="td" />
+                      <TextBlock Text="{Binding LocationPlace}" Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="6" Text="{Binding CommissionedDate, Converter={StaticResource DateFmt}}" Classes="td" />
+                    <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="2">
+                      <Button Classes="ghost icon" Content="✎" ToolTip.Tip="Редактировать"
+                              Command="{Binding $parent[ListBox].DataContext.EditCommand}" CommandParameter="{Binding}" />
+                      <Button Classes="ghost icon" Content="⊘" ToolTip.Tip="Отвязать модем"
+                              Command="{Binding $parent[ListBox].DataContext.UnbindModemCommand}" CommandParameter="{Binding}" />
+                      <Button Classes="ghost icon" Content="✕" Foreground="#DC2626" ToolTip.Tip="Удалить"
+                              Command="{Binding $parent[ListBox].DataContext.DeleteCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <ScrollViewer Grid.Row="1" IsVisible="{Binding IsTileView}">
+            <ItemsControl ItemsSource="{Binding Items}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="card" Width="300" Margin="8" Padding="14">
+                    <StackPanel Spacing="6">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Width="10" Height="10" Fill="{Binding StatusColor, Converter={StaticResource StrBrush}}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="#111827" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding ModelName}" Classes="muted" />
+                      <TextBlock Text="{Binding CompanyName}" Classes="td" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding LocationAddress}" Classes="td" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding LocationPlace}" Classes="muted" TextWrapping="Wrap" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding ModemImei, Converter={StaticResource ModemText}, StringFormat='Модем: {0}'}" Classes="muted" />
+                        <TextBlock Grid.Column="1" Text="{Binding CommissionedDate, Converter={StaticResource DateFmt}}" Classes="muted" />
+                      </Grid>
+                      <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0">
+                        <Button Classes="ghost icon" Content="✎" ToolTip.Tip="Редактировать"
+                                Command="{Binding $parent[ItemsControl].DataContext.EditCommand}" CommandParameter="{Binding}" />
+                        <Button Classes="ghost icon" Content="⊘" ToolTip.Tip="Отвязать модем"
+                                Command="{Binding $parent[ItemsControl].DataContext.UnbindModemCommand}" CommandParameter="{Binding}" />
+                        <Button Classes="ghost icon" Content="✕" Foreground="#DC2626" ToolTip.Tip="Удалить"
+                                Command="{Binding $parent[ItemsControl].DataContext.DeleteCommand}" CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <!-- Пагинация -->
+      <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10" Margin="0,10,0,0" VerticalAlignment="Center">
+        <Button Content="← Назад" Command="{Binding PrevPageCommand}" IsEnabled="{Binding CanPrev}" />
+        <TextBlock VerticalAlignment="Center">
+          <Run Text="Страница" />
+          <Run Text="{Binding Page}" FontWeight="SemiBold" />
+          <Run Text="из" />
+          <Run Text="{Binding TotalPages}" FontWeight="SemiBold" />
+        </TextBlock>
+        <Button Content="Вперёд →" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanNext}" />
+        <TextBlock Text="{Binding RangeText}" Classes="muted" VerticalAlignment="Center" Margin="10,0,0,0" />
+        <TextBlock Text="{Binding StatusMessage}" Foreground="#DC2626" VerticalAlignment="Center" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

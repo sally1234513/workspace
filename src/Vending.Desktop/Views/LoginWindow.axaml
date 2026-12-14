@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Vending.Desktop.Views.LoginWindow"
+        Title="ВендСеть — вход в личный кабинет"
+        Width="480" Height="600" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+  <Grid>
+    <Border Background="#0F172A" Height="150" VerticalAlignment="Top" />
+    <Border Classes="card" Width="400" VerticalAlignment="Center" Padding="28" BoxShadow="0 10 30 0 #22000000">
+      <StackPanel Spacing="14">
+        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+          <Border Width="44" Height="44" CornerRadius="10" Background="#2563EB">
+            <TextBlock Text="V" Foreground="White" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="ВендСеть" Foreground="#111827" FontSize="22" FontWeight="Bold" />
+            <TextBlock Text="Личный кабинет франчайзера" Classes="muted" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock Text="Вход в систему" Classes="h2" Margin="0,10,0,0" />
+
+        <StackPanel Spacing="4">
+          <TextBlock Text="Логин (email или табельный номер)" Classes="muted" />
+          <TextBox Text="{Binding Email}" Watermark="admin@vendset.ru" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Text="Пароль" Classes="muted" />
+          <TextBox Text="{Binding Password}" PasswordChar="●" />
+        </StackPanel>
+
+        <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="8" Padding="10,8"
+                IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToVis}}">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="#B91C1C" TextWrapping="Wrap" FontSize="12.5" />
+        </Border>
+
+        <Button Content="Войти" Classes="primary" Command="{Binding LoginCommand}" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" Height="40" FontSize="14" IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+
+        <Border Background="#F8FAFC" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="10,8">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Тестовые учётные записи (пароль: Password123!)" Classes="muted" />
+            <TextBlock Text="admin@vendset.ru — администратор" FontSize="12" Foreground="#374151" />
+            <TextBlock Text="operator@vendset.ru — оператор" FontSize="12" Foreground="#374151" />
+            <TextBlock Text="engineer1@vendset.ru — выездной инженер" FontSize="12" Foreground="#374151" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="Защищённое соединение • JWT-авторизация • пароли хешируются (BCrypt)"
+                   Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

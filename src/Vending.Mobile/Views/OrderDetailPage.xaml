@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Mobile.Views.OrderDetailPage"
+             Title="Наряд">
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="12">
+      <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="6">
+          <Grid ColumnDefinitions="*,Auto">
+            <Label Text="{Binding Order.Number}" FontAttributes="Bold" FontSize="20" />
+            <Label Grid.Column="1" Text="{Binding Order.StatusCode, Converter={StaticResource StatusText}}" TextColor="White"
+                   BackgroundColor="{Binding Order.StatusCode, Converter={StaticResource StatusColor}}" Padding="10,3" FontSize="13" />
+          </Grid>
+          <Label Text="{Binding Order.TypeName}" FontAttributes="Bold" TextColor="{Binding Order.TypeCode, Converter={StaticResource StatusColor}}" />
+          <Label Text="{Binding Order.MachineName}" FontSize="16" />
+          <Label Text="{Binding Order.Location}" Style="{StaticResource SubTitle}" />
+          <Label Text="{Binding Order.ScheduledDate, StringFormat='Срок выполнения: {0:dd.MM.yyyy}'}" />
+          <Label Text="{Binding Order.Description}" Style="{StaticResource SubTitle}" />
+          <Label Text="{Binding Order.RejectReason, StringFormat='Причина отказа: {0}'}" TextColor="#DC2626"
+                 IsVisible="{Binding Order.RejectReason, Converter={StaticResource NotNull}}" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Label Text="Торговый автомат (все поля из БД)" FontAttributes="Bold" FontSize="16" />
+      <Border Style="{StaticResource Card}">
+        <VerticalStackLayout BindableLayout.ItemsSource="{Binding MachineFields}" Spacing="6">
+          <BindableLayout.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="170,*">
+                <Label Text="{Binding Label}" Style="{StaticResource SubTitle}" />
+                <Label Grid.Column="1" Text="{Binding Value}" FontSize="13" />
+              </Grid>
+            </DataTemplate>
+          </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+      </Border>
+
+      <Label Text="{Binding Message}" TextColor="#16A34A" IsVisible="{Binding Message, Converter={StaticResource NotNull}}" />
+
+      <Button Text="Принять наряд" Command="{Binding AcceptCommand}" IsVisible="{Binding CanAccept}" />
+      <Button Text="Отклонить (указать причину)" Command="{Binding RejectCommand}" Style="{StaticResource DangerButton}" IsVisible="{Binding CanAccept}" />
+      <Button Text="Протокол осмотра" Command="{Binding OpenProtocolCommand}" IsVisible="{Binding CanOpenProtocol}" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

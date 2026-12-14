@@ -1,0 +1,227 @@
+@model ScheduleViewModel
+@inject IStringLocalizer<SharedResource> L
+@{
+    ViewData["Title"] = L["Schedule"];
+    var days = L["DaysShort"].Value.Split(';');
+    string TypeClass(string code) => code == "emergency" ? "emergency" : code == "monitoring" ? "monitoring" : "planned";
+    string TypeName(string code) => code switch { "emergency" => L["Emergency"].Value, "monitoring" => "Мониторинг", _ => L["Planned"].Value };
+    string StatusClass(string code) => code switch { "new" => "bg-secondary", "in_progress" => "bg-primary", "closed" => "bg-success", _ => "bg-dark" };
+    string Range(WorkOrderDto o) => $"{o.StartHour:00}:00–{o.StartHour + (int)Math.Ceiling(o.TotalHours):00}:00";
+    string Q(string view, DateTime date) => $"/Schedule?view={view}&date={date:yyyy-MM-dd}&engineerId={Model.EngineerId}";
+    DateTime Prev() => Model.View == "day" ? Model.Date.AddDays(-1) : Model.Date.AddDays(-7);
+    DateTime Next() => Model.View == "day" ? Model.Date.AddDays(1) : Model.Date.AddDays(7);
+}
+
+<div class="card vs-card mb-3">
+    <div class="card-body py-2">
+        <div class="d-flex flex-wrap align-items-center gap-2 justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group">
+                    <a class="btn btn-sm @(Model.View == "day" ? "btn-primary" : "btn-outline-primary")" href="@Q("day", Model.Date)" id="btnDay">@L["Day"]</a>
+                    <a class="btn btn-sm @(Model.View == "week" ? "btn-primary" : "btn-outline-primary")" href="@Q("week", Model.Date)" id="btnWeek">@L["Week"]</a>
+                </div>
+                <a class="btn btn-sm btn-outline-secondary" href="@Q(Model.View, Prev())">‹</a>
+                <span class="fw-semibold px-2" id="periodTitle">
+                    @(Model.View == "day" ? Model.Date.ToString("dd.MM.yyyy") : $"{Model.WeekStart:dd.MM.yyyy} — {Model.WeekStart.AddDays(6):dd.MM.yyyy}")
+                </span>
+                <a class="btn btn-sm btn-outline-secondary" href="@Q(Model.View, Next())">›</a>
+                <a class="btn btn-sm btn-outline-secondary" href="@Q(Model.View, DateTime.Today)">@L["Today"]</a>
+                <select class="form-select form-select-sm" style="width:230px" id="engineerSelect"
+                        onchange="location.href='/Schedule?view=@Model.View&date=@Model.Date.ToString("yyyy-MM-dd")&engineerId=' + this.value">
+                    <option value="">@L["AllEngineers"]</option>
+                    @foreach (var e in Model.Data.Engineers)
+                    {
+                        if (e.UserId == Model.EngineerId)
+                        {
+                            <option value="@e.UserId" selected>@e.ShortName</option>
+                        }
+                        else
+                        {
+                            <option value="@e.UserId">@e.ShortName</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <form method="post" asp-action="Generate">
+                    <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" /><input type="hidden" name="view" value="@Model.View" /><input type="hidden" name="engineerId" value="@Model.EngineerId" />
+                    <button class="btn btn-sm btn-outline-primary" id="btnGenerate">@L["Generate"]</button>
+                </form>
+                <form method="post" asp-action="AssignDay">
+                    <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" /><input type="hidden" name="view" value="day" /><input type="hidden" name="engineerId" value="@Model.EngineerId" />
+                    <button class="btn btn-sm btn-outline-primary" id="btnAssignDay">@L["AssignDay"]</button>
+                </form>
+                <form method="post" asp-action="AssignWeek">
+                    <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" /><input type="hidden" name="view" value="week" /><input type="hidden" name="engineerId" value="@Model.EngineerId" />
+                    <button class="btn btn-sm btn-outline-primary" id="btnAssignWeek">@L["AssignWeek"]</button>
+                </form>
+                <form method="post" asp-action="Commit">
+                    <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" /><input type="hidden" name="view" value="@Model.View" /><input type="hidden" name="engineerId" value="@Model.EngineerId" />
+                    <button class="btn btn-sm btn-success" id="btnCommit">@L["Commit"]</button>
+                </form>
+                <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#emergencyModal" id="btnEmergency">@L["Emergency"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success py-2 small" id="scheduleMessage">@Model.Message</div>
+}
+@if (Model.Warnings.Count > 0)
+{
+    <div class="alert alert-warning py-2 small" id="scheduleWarnings">
+        <div class="fw-semibold">@L["Load"] / @L["Orders"]:</div>
+        @foreach (var w in Model.Warnings)
+        {
+            <div>• @w</div>
+        }
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-xl-2">
+        <div class="card vs-card h-100 drop-zone" data-engineer="" data-date="@Model.Date.ToString("yyyy-MM-dd")">
+            <div class="card-header bg-white fw-semibold">@L["Unassigned"] <span class="badge bg-secondary">@Model.Unassigned.Count</span></div>
+            <div class="card-body p-2 vs-drop-area">
+                <div class="text-muted small mb-2">@L["DragHint"]</div>
+                @foreach (var o in Model.Unassigned)
+                {
+                    <div class="order-card @TypeClass(o.TypeCode)" draggable="true" data-id="@o.WorkOrderId">
+                        <div class="d-flex justify-content-between"><b>@o.Number</b><span class="badge @StatusClass(o.StatusCode)">@o.StatusName</span></div>
+                        <div class="small">@o.MachineName</div>
+                        <div class="small text-muted">@o.ScheduledDate.ToString("dd.MM") · @o.TotalHours.ToString("0.#") @L["Hours"] · @TypeName(o.TypeCode)</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-10">
+        @if (Model.View == "day")
+        {
+            <div class="row g-2 row-cols-1 row-cols-md-2 row-cols-xl-4" id="dayView">
+                @foreach (var eng in Model.Data.Engineers)
+                {
+                    var orders = Model.OrdersFor(eng.UserId, Model.Date);
+                    var hours = orders.Sum(o => o.TotalHours);
+                    <div class="col">
+                        <div class="card vs-card h-100 drop-zone" data-engineer="@eng.UserId" data-date="@Model.Date.ToString("yyyy-MM-dd")">
+                            <div class="card-header bg-white">
+                                <div class="fw-semibold">@eng.ShortName</div>
+                                <div class="small text-muted text-truncate" title="@string.Join(", ", eng.Models)">@string.Join(", ", eng.Models)</div>
+                                <div class="small mt-1">@L["Load"]: <span class="badge @(hours > 10 ? "bg-danger" : "bg-success")">@hours.ToString("0.#") @L["Hours"]</span></div>
+                            </div>
+                            <div class="card-body p-2 vs-drop-area">
+                                @if (orders.Count == 0)
+                                {
+                                    <div class="text-muted small text-center py-4">@L["NoOrders"]</div>
+                                }
+                                @foreach (var o in orders)
+                                {
+                                    <div class="order-card @TypeClass(o.TypeCode)" draggable="true" data-id="@o.WorkOrderId">
+                                        <div class="d-flex justify-content-between"><b>@Range(o)</b><span class="badge @StatusClass(o.StatusCode)">@o.StatusName</span></div>
+                                        <div class="small fw-semibold">@o.Number · @o.MachineName</div>
+                                        <div class="small text-muted">@TypeName(o.TypeCode) · @L["Priority"] @o.Priority · @o.TotalHours.ToString("0.#") @L["Hours"]</div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card vs-card">
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0 vs-week-table" id="weekView">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:190px">@L["Engineer"]</th>
+                                @for (var i = 0; i < 7; i++)
+                                {
+                                    var d = Model.WeekStart.AddDays(i);
+                                    <th class="@(d == DateTime.Today ? "table-primary" : "")">@days[i]<br /><small class="text-muted">@d.ToString("dd.MM")</small></th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var eng in Model.Data.Engineers)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@eng.ShortName</div>
+                                        <div class="small text-muted">@string.Join(", ", eng.Models)</div>
+                                        <div class="small mt-1">@L["Total"]: <span class="badge @(eng.WeekHours > 40 ? "bg-danger" : "bg-secondary")">@eng.WeekHours.ToString("0.#") @L["Hours"]</span></div>
+                                    </td>
+                                    @for (var i = 0; i < 7; i++)
+                                    {
+                                        var d = Model.WeekStart.AddDays(i);
+                                        var orders = Model.OrdersFor(eng.UserId, d);
+                                        var h = orders.Sum(o => o.TotalHours);
+                                        <td class="drop-zone p-1 @(h > 10 ? "vs-overload" : "")" data-engineer="@eng.UserId" data-date="@d.ToString("yyyy-MM-dd")">
+                                            @if (h > 0)
+                                            {
+                                                <div class="text-end mb-1"><span class="badge @(h > 10 ? "bg-danger" : "bg-light text-dark border")">@h.ToString("0.#") @L["Hours"]</span></div>
+                                            }
+                                            @foreach (var o in orders)
+                                            {
+                                                <div class="order-card @TypeClass(o.TypeCode) mb-1" draggable="true" data-id="@o.WorkOrderId">
+                                                    <div class="d-flex justify-content-between"><b>@o.StartHour:00</b><span class="badge @StatusClass(o.StatusCode)">@o.StatusName</span></div>
+                                                    <div class="small fw-semibold text-truncate" title="@o.MachineName">@o.Number · @o.MachineName</div>
+                                                    <div class="small text-muted">@TypeName(o.TypeCode) · @o.TotalHours.ToString("0.#") @L["Hours"]</div>
+                                                </div>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Модальное окно: аварийная заявка -->
+<div class="modal fade" id="emergencyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" asp-action="Emergency">
+            <div class="modal-header">
+                <h6 class="modal-title">@L["CreateEmergency"]</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" /><input type="hidden" name="view" value="@Model.View" /><input type="hidden" name="engineerId" value="@Model.EngineerId" />
+                <div class="mb-3">
+                    <label class="form-label small text-muted">@L["Machine"]</label>
+                    <select class="form-select" name="machineId" id="emergencyMachine">
+                        @foreach (var m in Model.Machines)
+                        {
+                            <option value="@m.MachineId">@m.Name — @m.ModelName</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted">@L["Description"]</label>
+                    <input class="form-control" name="description" id="emergencyDescription" value="Авария: сбой оборудования" />
+                </div>
+                <div class="small text-muted">Заявка со статусом «Авария» назначается исполнителю в этот же день; плановые задачи сотрудника переносятся на следующие дни.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-danger" id="btnCreateEmergency">@L["CreateEmergency"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toastArea" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+@section Scripts {
+    <script src="~/js/schedule.js" asp-append-version="true"></script>
+}

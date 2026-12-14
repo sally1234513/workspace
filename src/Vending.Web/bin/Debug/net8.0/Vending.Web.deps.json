@@ -1,0 +1,44 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "Vending.Web/1.0.0": {
+        "dependencies": {
+          "Vending.Shared": "1.0.0"
+        },
+        "runtime": {
+          "Vending.Web.dll": {}
+        },
+        "resources": {
+          "en/Vending.Web.resources.dll": {
+            "locale": "en"
+          }
+        }
+      },
+      "Vending.Shared/1.0.0": {
+        "runtime": {
+          "Vending.Shared.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Vending.Web/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Vending.Shared/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

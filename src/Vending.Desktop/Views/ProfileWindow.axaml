@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Vending.Desktop.Views.ProfileWindow"
+        Title="Профиль сотрудника" Width="470" Height="560" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Border Classes="card" Margin="16" Padding="24">
+    <StackPanel Spacing="12">
+      <Border Width="110" Height="110" CornerRadius="55" Background="#2563EB" ClipToBounds="True" HorizontalAlignment="Center">
+        <Grid>
+          <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Image Source="{Binding Photo}" Stretch="UniformToFill" />
+        </Grid>
+      </Border>
+      <TextBlock Text="{Binding User.FullName}" Classes="h1" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+      <Border Background="#EFF6FF" CornerRadius="10" Padding="10,4" HorizontalAlignment="Center">
+        <TextBlock Text="{Binding User.RoleName}" Foreground="#1D4ED8" FontWeight="SemiBold" />
+      </Border>
+
+      <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,8,0,0">
+        <TextBlock Text="Компания" Classes="muted" Margin="0,6" />
+        <TextBlock Grid.Column="1" Text="{Binding User.CompanyName}" Classes="td" Margin="0,6" />
+        <TextBlock Grid.Row="1" Text="Email" Classes="muted" Margin="0,6" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding User.Email}" Classes="td" Margin="0,6" />
+        <TextBlock Grid.Row="2" Text="Телефон" Classes="muted" Margin="0,6" />
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding User.Phone}" Classes="td" Margin="0,6" />
+        <TextBlock Grid.Row="3" Text="Табельный номер" Classes="muted" Margin="0,6" />
+        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding User.EmployeeNumber}" Classes="td" Margin="0,6" />
+        <TextBlock Grid.Row="4" Text="Логин" Classes="muted" Margin="0,6" />
+        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding User.Email}" Classes="td" Margin="0,6" />
+        <TextBlock Grid.Row="5" Text="Статус" Classes="muted" Margin="0,6" />
+        <TextBlock Grid.Row="5" Grid.Column="1" Text="Активен" Classes="td" Margin="0,6" Foreground="#16A34A" />
+      </Grid>
+
+      <Button Content="Закрыть" Classes="primary" HorizontalAlignment="Center" MinWidth="120" Margin="0,8,0,0" Click="OnClose" />
+    </StackPanel>
+  </Border>
+</Window>

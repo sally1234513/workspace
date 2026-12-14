@@ -1,0 +1,151 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Desktop.Views.ExtraView">
+  <Grid ColumnDefinitions="*,380">
+    <ScrollViewer>
+      <StackPanel Spacing="12">
+        <!-- Модели аппаратов -->
+        <Border Classes="card" Padding="0">
+          <Grid RowDefinitions="Auto,Auto,*">
+            <TextBlock Text="Модели торговых автоматов" Classes="h2" Margin="14,12" />
+            <Border Grid.Row="1" Background="#F3F4F6" Padding="10,8">
+              <Grid ColumnDefinitions="50,1.6*,1.4*,1.2*,1.2*,1*,70,80">
+                <TextBlock Text="ID" Classes="th" />
+                <TextBlock Grid.Column="1" Text="Модель" Classes="th" />
+                <TextBlock Grid.Column="2" Text="Изготовитель" Classes="th" />
+                <TextBlock Grid.Column="3" Text="Страна" Classes="th" />
+                <TextBlock Grid.Column="4" Text="Тип оплаты" Classes="th" />
+                <TextBlock Grid.Column="5" Text="Категория" Classes="th" />
+                <TextBlock Grid.Column="6" Text="ТА" Classes="th" />
+                <TextBlock Grid.Column="7" Text="Действия" Classes="th" />
+              </Grid>
+            </Border>
+            <ListBox Grid.Row="2" ItemsSource="{Binding Models}" MaxHeight="260">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="row">
+                    <Grid ColumnDefinitions="50,1.6*,1.4*,1.2*,1.2*,1*,70,80">
+                      <TextBlock Text="{Binding ModelId}" Classes="td" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="td" FontWeight="SemiBold" />
+                      <TextBlock Grid.Column="2" Text="{Binding ManufacturerName}" Classes="td" />
+                      <TextBlock Grid.Column="3" Text="{Binding CountryName}" Classes="td" />
+                      <TextBlock Grid.Column="4" Text="{Binding MachineTypeName}" Classes="td" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="5" Text="{Binding Category}" Classes="td" />
+                      <TextBlock Grid.Column="6" Text="{Binding MachineCount}" Classes="td" />
+                      <StackPanel Grid.Column="7" Orientation="Horizontal">
+                        <Button Classes="ghost icon" Content="✎" Command="{Binding $parent[ListBox].DataContext.EditModelCommand}" CommandParameter="{Binding}" />
+                        <Button Classes="ghost icon" Content="✕" Foreground="#DC2626" Command="{Binding $parent[ListBox].DataContext.DeleteModelCommand}" CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+
+        <!-- Новости -->
+        <Border Classes="card" Padding="0">
+          <Grid RowDefinitions="Auto,Auto,*">
+            <TextBlock Text="Новости франчайзера" Classes="h2" Margin="14,12" />
+            <Border Grid.Row="1" Background="#F3F4F6" Padding="10,8">
+              <Grid ColumnDefinitions="50,2*,3*,110,80">
+                <TextBlock Text="ID" Classes="th" />
+                <TextBlock Grid.Column="1" Text="Заголовок" Classes="th" />
+                <TextBlock Grid.Column="2" Text="Текст" Classes="th" />
+                <TextBlock Grid.Column="3" Text="Дата" Classes="th" />
+                <TextBlock Grid.Column="4" Text="Действия" Classes="th" />
+              </Grid>
+            </Border>
+            <ListBox Grid.Row="2" ItemsSource="{Binding News}" MaxHeight="240">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="row">
+                    <Grid ColumnDefinitions="50,2*,3*,110,80">
+                      <TextBlock Text="{Binding NewsId}" Classes="td" />
+                      <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="td" FontWeight="SemiBold" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="2" Text="{Binding Body}" Classes="td" Margin="0,0,8,0" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="3" Text="{Binding PublishedAt, Converter={StaticResource DateFmt}}" Classes="td" />
+                      <StackPanel Grid.Column="4" Orientation="Horizontal">
+                        <Button Classes="ghost icon" Content="✎" Command="{Binding $parent[ListBox].DataContext.EditNewsCommand}" CommandParameter="{Binding}" />
+                        <Button Classes="ghost icon" Content="✕" Foreground="#DC2626" Command="{Binding $parent[ListBox].DataContext.DeleteNewsCommand}" CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Column="1" Classes="card">
+      <ScrollViewer>
+        <StackPanel Spacing="10">
+          <TextBlock Text="Модель аппарата" Classes="h2" />
+          <StackPanel>
+            <TextBlock Text="Название модели" Classes="muted" />
+            <TextBox Text="{Binding ModelName}" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Фирма-изготовитель" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Manufacturers}" SelectedItem="{Binding Manufacturer}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Страна производства" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Countries}" SelectedItem="{Binding Country}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Тип аппарата (вид оплаты)" Classes="muted" />
+            <ComboBox ItemsSource="{Binding MachineTypes}" SelectedItem="{Binding MachineType}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Категория" Classes="muted" />
+            <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Сохранить модель" Classes="primary" Command="{Binding SaveModelCommand}" />
+            <Button Content="Новая" Command="{Binding NewModelCommand}" />
+          </StackPanel>
+
+          <Separator Margin="0,8" />
+
+          <TextBlock Text="Новость" Classes="h2" />
+          <StackPanel>
+            <TextBlock Text="Заголовок" Classes="muted" />
+            <TextBox Text="{Binding NewsTitle}" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Текст новости" Classes="muted" />
+            <TextBox Text="{Binding NewsBody}" AcceptsReturn="True" Height="90" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Сохранить новость" Classes="primary" Command="{Binding SaveNewsCommand}" />
+            <Button Content="Новая" Command="{Binding NewNewsCommand}" />
+          </StackPanel>
+          <TextBlock Text="{Binding Message}" Foreground="#16A34A" />
+          <TextBlock Text="{Binding StatusMessage}" Foreground="#DC2626" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

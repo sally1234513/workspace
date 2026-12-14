@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "Vending.Diagrams/1.0.0": {
+        "runtime": {
+          "Vending.Diagrams.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Vending.Diagrams/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Vending.Desktop"
+             xmlns:conv="using:Vending.Desktop.Services"
+             x:Class="Vending.Desktop.App"
+             RequestedThemeVariant="Light">
+  <Application.Resources>
+    <conv:DateFormatConverter x:Key="DateFmt" />
+    <conv:MoneyConverter x:Key="Money" />
+    <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+    <conv:NullToVisibilityConverter x:Key="NullToVis" />
+    <conv:CountToVisibilityConverter x:Key="CountToVis" />
+    <conv:StringToBrushConverter x:Key="StrBrush" />
+    <conv:BoolToBrushConverter x:Key="BoolBrush" />
+    <conv:PercentWidthConverter x:Key="PercentWidth" />
+    <conv:InverseBoolConverter x:Key="InvBool" />
+    <conv:ModemTextConverter x:Key="ModemText" />
+    <conv:OnlineTextConverter x:Key="OnlineText" />
+    <conv:MovementTypeConverter x:Key="MoveType" />
+  </Application.Resources>
+  <Application.DataTemplates>
+    <local:ViewLocator />
+  </Application.DataTemplates>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Vending.Desktop/Styles/Styles.axaml" />
+  </Application.Styles>
+</Application>

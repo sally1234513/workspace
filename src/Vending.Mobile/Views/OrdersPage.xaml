@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Mobile.Views.OrdersPage"
+             x:Name="PageRoot" Title="Наряды">
+  <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="10">
+    <Picker ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Title="Фильтр по статусу" />
+    <CollectionView Grid.Row="1" ItemsSource="{Binding Orders}" SelectionMode="None">
+      <CollectionView.EmptyView>
+        <Label Text="Нарядов нет" TextColor="#6B7280" HorizontalOptions="Center" />
+      </CollectionView.EmptyView>
+      <CollectionView.ItemTemplate>
+        <DataTemplate>
+          <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+            <Border.GestureRecognizers>
+              <TapGestureRecognizer Command="{Binding BindingContext.OpenOrderCommand, Source={x:Reference PageRoot}}" CommandParameter="{Binding .}" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout Spacing="4">
+              <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding Number}" FontAttributes="Bold" FontSize="15" />
+                <Label Grid.Column="1" Text="{Binding StatusCode, Converter={StaticResource StatusText}}" TextColor="White"
+                       BackgroundColor="{Binding StatusCode, Converter={StaticResource StatusColor}}" Padding="8,2" FontSize="12" />
+              </Grid>
+              <Label Text="{Binding MachineName}" />
+              <Label Text="{Binding Location}" Style="{StaticResource SubTitle}" />
+              <Label Text="{Binding Description}" Style="{StaticResource SubTitle}" LineBreakMode="TailTruncation" MaxLines="2" />
+              <Label Text="{Binding ScheduledDate, StringFormat='Срок: {0:dd.MM.yyyy}'}" FontSize="13" FontAttributes="Bold" />
+            </VerticalStackLayout>
+          </Border>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+    </CollectionView>
+  </Grid>
+</ContentPage>

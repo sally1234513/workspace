@@ -1,0 +1,187 @@
+@model CalendarViewModel
+@inject IStringLocalizer<SharedResource> L
+@{
+    ViewData["Title"] = L["Calendar"];
+    var days = L["DaysShort"].Value.Split(';');
+    var mode = Model.Mode;
+    var mid = Model.MachineId;
+
+    string Q(DateTime d) => $"/Calendar?view={Model.View}&mode={mode}&machineId={mid}&date={d:yyyy-MM-dd}";
+    DateTime Prev() => Model.View == "week" ? Model.Date.AddDays(-7) : Model.View == "year" ? Model.Date.AddYears(-1) : Model.Date.AddMonths(-1);
+    DateTime Next() => Model.View == "week" ? Model.Date.AddDays(7) : Model.View == "year" ? Model.Date.AddYears(1) : Model.Date.AddMonths(1);
+    string Title() => Model.View == "week" ? $"{Model.Date:dd.MM.yyyy} — {Model.Date.AddDays(6):dd.MM.yyyy}"
+        : Model.View == "year" ? Model.Date.Year.ToString() : Model.Date.ToString("MMMM yyyy");
+    string Popover(Vending.Shared.MaintenanceEventDto e) =>
+        $"<b>{L["Model"]}:</b> {e.ModelName}<br/><b>{L["Address"]}:</b> {e.Location}<br/><b>{L["Company"]}:</b> {e.CompanyName}<br/>{e.Description}";
+}
+
+<div class="card vs-card mb-3">
+    <div class="card-body py-2">
+        <div class="d-flex flex-wrap align-items-center gap-2 justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group" role="group">
+                    <a class="btn btn-sm @(mode == "all" ? "btn-primary" : "btn-outline-primary")" href="/Calendar?view=@Model.View&mode=all&date=@Model.Date.ToString("yyyy-MM-dd")">@L["AllMachines"]</a>
+                    <a class="btn btn-sm @(mode == "one" ? "btn-primary" : "btn-outline-primary")" href="/Calendar?view=@Model.View&mode=one&machineId=@(Model.Machines.FirstOrDefault()?.MachineId)&date=@Model.Date.ToString("yyyy-MM-dd")">@L["OneMachine"]</a>
+                </div>
+                @if (mode == "one")
+                {
+                    <select class="form-select form-select-sm" style="width:260px" id="machineSelect"
+                            onchange="location.href='/Calendar?view=@Model.View&mode=one&machineId=' + this.value + '&date=@Model.Date.ToString("yyyy-MM-dd")'">
+                        @foreach (var m in Model.Machines)
+                        {
+                            if (m.MachineId == Model.MachineId)
+                            {
+                                <option value="@m.MachineId" selected>@m.Name — @m.ModelName</option>
+                            }
+                            else
+                            {
+                                <option value="@m.MachineId">@m.Name — @m.ModelName</option>
+                            }
+                        }
+                    </select>
+                }
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <a class="btn btn-sm btn-outline-secondary" href="@Q(Prev())">‹</a>
+                <span class="fw-semibold px-2" id="calTitle">@Title()</span>
+                <a class="btn btn-sm btn-outline-secondary" href="@Q(Next())">›</a>
+                <a class="btn btn-sm btn-outline-secondary" href="@Q(DateTime.Today)">@L["Today"]</a>
+                <div class="btn-group ms-2" role="group">
+                    <a class="btn btn-sm @(Model.View == "week" ? "btn-primary" : "btn-outline-primary")" href="/Calendar?view=week&mode=@mode&machineId=@mid&date=@Model.Date.ToString("yyyy-MM-dd")">@L["Week"]</a>
+                    <a class="btn btn-sm @(Model.View == "month" ? "btn-primary" : "btn-outline-primary")" href="/Calendar?view=month&mode=@mode&machineId=@mid&date=@Model.Date.ToString("yyyy-MM-dd")">@L["Month"]</a>
+                    <a class="btn btn-sm @(Model.View == "year" ? "btn-primary" : "btn-outline-primary")" href="/Calendar?view=year&mode=@mode&machineId=@mid&date=@Model.Date.ToString("yyyy-MM-dd")">@L["Year"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-4 mb-3 small">
+    <span class="fw-semibold">@L["Legend"]:</span>
+    <span><span class="vs-dot planned"></span> @L["Planned"] <span class="badge bg-light text-dark">@Model.PlannedCount</span></span>
+    <span><span class="vs-dot soon"></span> @L["Soon"] <span class="badge bg-light text-dark">@Model.SoonCount</span></span>
+    <span><span class="vs-dot overdue"></span> @L["Overdue"] <span class="badge bg-danger">@Model.OverdueCount</span></span>
+</div>
+
+@if (Model.Overdue.Count > 0)
+{
+    <div class="alert alert-danger py-2">
+        <div class="fw-semibold mb-1">@L["OverdueList"] (@Model.Overdue.Count)</div>
+        <div class="small">
+            @foreach (var e in Model.Overdue.Take(5))
+            {
+                <div>@e.Date.ToString("dd.MM.yyyy") — <b>@e.MachineName</b> (@e.ModelName, @e.Location, @e.CompanyName): @e.Description</div>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.View == "month" && Model.Month is not null)
+{
+    <div class="card vs-card">
+        <table class="cal-table" id="calMonth">
+            <thead>
+                <tr>@foreach (var d in days) { <th>@d</th> }</tr>
+            </thead>
+            <tbody>
+                @for (var w = 0; w < 6; w++)
+                {
+                    <tr>
+                        @for (var d = 0; d < 7; d++)
+                        {
+                            var cell = Model.Month.Days[w * 7 + d];
+                            <td class="cal-day @(cell.InMonth ? "" : "cal-out") @(cell.IsToday ? "cal-today" : "")">
+                                <div class="cal-daynum">@cell.Date.Day</div>
+                                @foreach (var e in cell.Events.Take(3))
+                                {
+                                    <div class="cal-event @e.State" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-placement="top"
+                                         data-bs-html="true" data-bs-title="@e.MachineName" data-bs-content="@Popover(e)">
+                                        @e.MachineName
+                                    </div>
+                                }
+                                @if (cell.Events.Count > 3)
+                                {
+                                    <div class="cal-more">+@(cell.Events.Count - 3)</div>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (Model.View == "week" && Model.Week is not null)
+{
+    <div class="row g-2" id="calWeek">
+        @foreach (var cell in Model.Week)
+        {
+            <div class="col">
+                <div class="card vs-card h-100 @(cell.IsToday ? "border-primary" : "")">
+                    <div class="card-header bg-white py-2">
+                        <div class="fw-semibold">@cell.Date.ToString("dddd")</div>
+                        <div class="text-muted small">@cell.Date.ToString("dd.MM.yyyy")</div>
+                    </div>
+                    <div class="card-body p-2">
+                        @if (cell.Events.Count == 0)
+                        {
+                            <div class="text-muted small">—</div>
+                        }
+                        @foreach (var e in cell.Events)
+                        {
+                            <div class="cal-event @e.State mb-1" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-placement="top"
+                                 data-bs-html="true" data-bs-title="@e.MachineName" data-bs-content="@Popover(e)">
+                                <div>@e.MachineName</div>
+                                <div class="small opacity-75">@e.Description</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (Model.View == "year" && Model.Year is not null)
+{
+    <div class="row g-3" id="calYear">
+        @foreach (var m in Model.Year)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card vs-card cal-mini h-100">
+                    <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                        <a class="fw-semibold text-decoration-none text-dark" href="/Calendar?view=month&mode=@mode&machineId=@mid&date=@(m.Year)-@(m.Month)-01">@m.Title</a>
+                        <span class="small">
+                            <span class="vs-dot planned"></span>@m.Planned
+                            <span class="vs-dot soon"></span>@m.Soon
+                            <span class="vs-dot overdue"></span>@m.Overdue
+                        </span>
+                    </div>
+                    <table class="cal-mini-table">
+                        <thead>
+                            <tr>@foreach (var d in days) { <th>@d</th> }</tr>
+                        </thead>
+                        <tbody>
+                            @for (var w = 0; w < 6; w++)
+                            {
+                                <tr>
+                                    @for (var d = 0; d < 7; d++)
+                                    {
+                                        var cell = m.Days[w * 7 + d];
+                                        <td class="@(cell.InMonth ? "" : "cal-out") @cell.State @(cell.IsToday ? "cal-today" : "")" title="@cell.Tooltip">@cell.Date.Day</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-bs-toggle="popover"]').forEach(function (el) { new bootstrap.Popover(el); });
+    </script>
+}

@@ -1,0 +1,14 @@
+/home/user/workspace/tools/Vending.Diagrams/bin/Debug/net8.0/Vending.Diagrams
+/home/user/workspace/tools/Vending.Diagrams/bin/Debug/net8.0/Vending.Diagrams.deps.json
+/home/user/workspace/tools/Vending.Diagrams/bin/Debug/net8.0/Vending.Diagrams.runtimeconfig.json
+/home/user/workspace/tools/Vending.Diagrams/bin/Debug/net8.0/Vending.Diagrams.dll
+/home/user/workspace/tools/Vending.Diagrams/bin/Debug/net8.0/Vending.Diagrams.pdb
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/Vending.Diagrams.GeneratedMSBuildEditorConfig.editorconfig
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/Vending.Diagrams.AssemblyInfoInputs.cache
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/Vending.Diagrams.AssemblyInfo.cs
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/Vending.Diagrams.csproj.CoreCompileInputs.cache
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/Vending.Diagrams.dll
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/refint/Vending.Diagrams.dll
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/Vending.Diagrams.pdb
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/Vending.Diagrams.genruntimeconfig.cache
+/home/user/workspace/tools/Vending.Diagrams/obj/Debug/net8.0/ref/Vending.Diagrams.dll

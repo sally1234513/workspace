@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Vending.Mobile.Views.ReportsPage"
+             x:Name="PageRoot" Title="Мои отчёты">
+  <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="10">
+    <Label Text="Архив выполненных работ (протоколы осмотра)" FontAttributes="Bold" />
+    <CollectionView Grid.Row="1" ItemsSource="{Binding Protocols}" SelectionMode="None">
+      <CollectionView.EmptyView>
+        <Label Text="Протоколов пока нет" TextColor="#6B7280" HorizontalOptions="Center" />
+      </CollectionView.EmptyView>
+      <CollectionView.ItemTemplate>
+        <DataTemplate>
+          <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+            <VerticalStackLayout Spacing="4">
+              <Label Text="{Binding Number}" FontAttributes="Bold" FontSize="15" />
+              <Label Text="{Binding MachineName}" />
+              <Label Text="{Binding InspectedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}" Style="{StaticResource SubTitle}" />
+              <Label Text="{Binding PdfPath}" Style="{StaticResource SubTitle}" LineBreakMode="MiddleTruncation" />
+              <Button Text="Открыть PDF" Style="{StaticResource SecondaryButton}"
+                      Command="{Binding BindingContext.OpenPdfCommand, Source={x:Reference PageRoot}}" CommandParameter="{Binding .}" />
+            </VerticalStackLayout>
+          </Border>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+    </CollectionView>
+  </Grid>
+</ContentPage>

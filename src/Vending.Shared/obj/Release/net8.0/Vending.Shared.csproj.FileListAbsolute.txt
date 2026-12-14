@@ -1,0 +1,11 @@
+/home/user/workspace/src/Vending.Shared/bin/Release/net8.0/Vending.Shared.deps.json
+/home/user/workspace/src/Vending.Shared/bin/Release/net8.0/Vending.Shared.dll
+/home/user/workspace/src/Vending.Shared/bin/Release/net8.0/Vending.Shared.pdb
+/home/user/workspace/src/Vending.Shared/obj/Release/net8.0/Vending.Shared.GeneratedMSBuildEditorConfig.editorconfig
+/home/user/workspace/src/Vending.Shared/obj/Release/net8.0/Vending.Shared.AssemblyInfoInputs.cache
+/home/user/workspace/src/Vending.Shared/obj/Release/net8.0/Vending.Shared.AssemblyInfo.cs
+/home/user/workspace/src/Vending.Shared/obj/Release/net8.0/Vending.Shared.csproj.CoreCompileInputs.cache
+/home/user/workspace/src/Vending.Shared/obj/Release/net8.0/Vending.Shared.dll
+/home/user/workspace/src/Vending.Shared/obj/Release/net8.0/refint/Vending.Shared.dll
+/home/user/workspace/src/Vending.Shared/obj/Release/net8.0/Vending.Shared.pdb
+/home/user/workspace/src/Vending.Shared/obj/Release/net8.0/ref/Vending.Shared.dll
