@@ -52,6 +52,15 @@ public static class ApiDiagnostics
         var line = $"{DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture)} [{client}] {message}{Environment.NewLine}";
         try
         {
+            Console.Write(line);
+        }
+        catch
+        {
+            // A GUI/mobile process may not have an attached console.
+        }
+
+        try
+        {
             lock (Gate)
             {
                 var path = LogFilePath;
