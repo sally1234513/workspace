@@ -28,7 +28,12 @@ public class SyncService(ApiService api, LocalDb db)
     /// <summary>Отправка накопленных действий на сервер. Возвращает количество обработанных.</summary>
     public async Task<int> SyncAsync()
     {
-        if (!IsOnline) { StatusChanged?.Invoke("Нет сети - синхронизация отложена"); return 0; }
+        if (!IsOnline)
+        {
+            ApiDiagnostics.Info("Mobile.Sync", "Sync deferred: device reports no internet access");
+            StatusChanged?.Invoke("Нет сети - синхронизация отложена");
+            return 0;
+        }
         var pending = await db.GetPendingAsync();
         var done = 0;
         foreach (var action in pending)
@@ -63,6 +68,7 @@ public class SyncService(ApiService api, LocalDb db)
             }
             catch (Exception ex)
             {
+                ApiDiagnostics.Info("Mobile.Sync", $"Queued action sync stopped kind={action.Kind} exception={ex.GetType().Name}; pending actions remain queued");
                 StatusChanged?.Invoke("Ошибка синхронизации: " + ex.Message);
                 break;
             }

@@ -11,7 +11,13 @@ public class ApiService
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(40) };
 
-    public ApiService() => BaseUrl = Preferences.Get("api_url", "http://10.0.2.2:5080");
+    public ApiService()
+    {
+        BaseUrl = Preferences.Get("api_url", "http://10.0.2.2:5080");
+        ApiDiagnostics.Info("Mobile.Network", $"API client initialized; networkAccess={Connectivity.Current.NetworkAccess}");
+        Connectivity.Current.ConnectivityChanged += (_, args) =>
+            ApiDiagnostics.Info("Mobile.Network", $"Connectivity changed networkAccess={args.NetworkAccess} profiles={string.Join(",", args.ConnectionProfiles)}");
+    }
 
     public string BaseUrl { get; private set; }
     public string? AccessToken { get; private set; }
@@ -33,9 +39,28 @@ public class ApiService
         return req;
     }
 
+    private async Task<HttpResponseMessage> SendWithDiagnosticsAsync(HttpRequestMessage request)
+    {
+        var method = request.Method;
+        var target = request.RequestUri?.ToString() ?? BaseUrl;
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        ApiDiagnostics.RequestStarted("Mobile", method, target);
+        try
+        {
+            var response = await _http.SendAsync(request);
+            ApiDiagnostics.RequestCompleted("Mobile", method, target, (int)response.StatusCode, timer.ElapsedMilliseconds);
+            return response;
+        }
+        catch (Exception ex)
+        {
+            ApiDiagnostics.RequestFailed("Mobile", method, target, ex, timer.ElapsedMilliseconds);
+            throw;
+        }
+    }
+
     private async Task<T> SendAsync<T>(HttpMethod method, string url, object? body = null)
     {
-        using var resp = await _http.SendAsync(Create(method, url, body));
+        using var resp = await SendWithDiagnosticsAsync(Create(method, url, body));
         var text = await resp.Content.ReadAsStringAsync();
         if (!resp.IsSuccessStatusCode)
         {
@@ -117,7 +142,7 @@ public class ApiService
 
     private async Task<byte[]> GetBytesAsync(string url)
     {
-        using var resp = await _http.SendAsync(Create(HttpMethod.Get, url));
+        using var resp = await SendWithDiagnosticsAsync(Create(HttpMethod.Get, url));
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadAsByteArrayAsync();
     }

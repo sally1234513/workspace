@@ -7,7 +7,7 @@ using Vending.Web.Models;
 namespace Vending.Web.Services;
 
 /// <summary>Клиент REST API (JWT-токен хранится в защищённой cookie сессии).</summary>
-public class ApiService(HttpClient http, IHttpContextAccessor accessor)
+public class ApiService(HttpClient http, IHttpContextAccessor accessor, ILogger<ApiService> logger)
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
@@ -22,9 +22,40 @@ public class ApiService(HttpClient http, IHttpContextAccessor accessor)
         return req;
     }
 
+    private async Task<HttpResponseMessage> SendWithDiagnosticsAsync(HttpRequestMessage request)
+    {
+        var method = request.Method;
+        var target = request.RequestUri is { IsAbsoluteUri: true } absolute
+            ? absolute.ToString()
+            : new Uri(http.BaseAddress!, request.RequestUri!).ToString();
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        logger.LogInformation("API request started: {Method} {Target}", method, SafeTarget(target));
+        try
+        {
+            var response = await http.SendAsync(request);
+            var level = (int)response.StatusCode >= 500 ? LogLevel.Error
+                : (int)response.StatusCode >= 400 ? LogLevel.Warning : LogLevel.Information;
+            logger.Log(level, "API request completed: {Method} {Target} status={StatusCode} elapsedMs={ElapsedMs}", method, SafeTarget(target), (int)response.StatusCode, timer.ElapsedMilliseconds);
+            return response;
+        }
+        catch (Exception ex)
+        {
+            var category = ex is OperationCanceledException ? "timeout_or_canceled"
+                : ex is HttpRequestException ? "transport_error" : "client_error";
+            logger.LogError("API request failed: {Method} {Target} category={Category} exception={ExceptionType} hresult={HResult} elapsedMs={ElapsedMs}", method, SafeTarget(target), category, ex.GetType().Name, $"0x{ex.HResult:X8}", timer.ElapsedMilliseconds);
+            throw;
+        }
+    }
+
+    private static string SafeTarget(string target)
+    {
+        if (!Uri.TryCreate(target, UriKind.Absolute, out var uri)) return target.Split('?', '#')[0];
+        return uri.GetLeftPart(UriPartial.Authority) + uri.AbsolutePath;
+    }
+
     private async Task<T> SendAsync<T>(HttpMethod method, string url, object? body = null)
     {
-        using var resp = await http.SendAsync(Create(method, url, body));
+        using var resp = await SendWithDiagnosticsAsync(Create(method, url, body));
         var text = await resp.Content.ReadAsStringAsync();
         if (!resp.IsSuccessStatusCode)
         {
@@ -47,7 +78,7 @@ public class ApiService(HttpClient http, IHttpContextAccessor accessor)
     // ------------------------------- Авторизация -----------------------------------
     public async Task<LoginResponse?> LoginAsync(string email, string password)
     {
-        using var resp = await http.SendAsync(Create(HttpMethod.Post, "/api/auth/login", new LoginRequest(email, password)));
+        using var resp = await SendWithDiagnosticsAsync(Create(HttpMethod.Post, "/api/auth/login", new LoginRequest(email, password)));
         if (!resp.IsSuccessStatusCode) return null;
         return JsonSerializer.Deserialize<LoginResponse>(await resp.Content.ReadAsStringAsync(), Json);
     }
@@ -70,7 +101,7 @@ public class ApiService(HttpClient http, IHttpContextAccessor accessor)
         form.Add(new StreamContent(stream), "file", file.FileName);
         using var req = Create(HttpMethod.Post, "/api/machines/import?commit=" + (commit ? "true" : "false"));
         req.Content = form;
-        using var resp = await http.SendAsync(req);
+        using var resp = await SendWithDiagnosticsAsync(req);
         var text = await resp.Content.ReadAsStringAsync();
         if (!resp.IsSuccessStatusCode) throw new ApiException(text.Length > 300 ? text[..300] : text, (int)resp.StatusCode);
         return JsonSerializer.Deserialize<ImportResultDto>(text, Json)!;

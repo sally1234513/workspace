@@ -103,12 +103,31 @@ public class ApiClient
         if (AccessToken is not null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
         if (body is not null)
             req.Content = new StringContent(JsonSerializer.Serialize(body, Json), Encoding.UTF8, "application/json");
-        using var resp = await _http.SendAsync(req);
+        using var resp = await SendWithDiagnosticsAsync(req);
         if (resp.StatusCode == HttpStatusCode.Unauthorized && retry && RefreshToken is not null && await RefreshAsync())
             return await SendAsync<T>(method, url, body, false);
         var text = await resp.Content.ReadAsStringAsync();
         if (!resp.IsSuccessStatusCode) throw new ApiException(ParseError(text, resp.StatusCode), (int)resp.StatusCode);
         return string.IsNullOrWhiteSpace(text) ? default! : JsonSerializer.Deserialize<T>(text, Json)!;
+    }
+
+    private async Task<HttpResponseMessage> SendWithDiagnosticsAsync(HttpRequestMessage request)
+    {
+        var method = request.Method;
+        var url = request.RequestUri?.ToString() ?? BaseUrl;
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        ApiDiagnostics.RequestStarted("Desktop", method, url);
+        try
+        {
+            var response = await _http.SendAsync(request);
+            ApiDiagnostics.RequestCompleted("Desktop", method, url, (int)response.StatusCode, timer.ElapsedMilliseconds);
+            return response;
+        }
+        catch (Exception ex)
+        {
+            ApiDiagnostics.RequestFailed("Desktop", method, url, ex, timer.ElapsedMilliseconds);
+            throw;
+        }
     }
 
     private static string ParseError(string text, HttpStatusCode status)
@@ -132,7 +151,7 @@ public class ApiClient
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, Full(url));
         if (AccessToken is not null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
-        using var resp = await _http.SendAsync(req);
+        using var resp = await SendWithDiagnosticsAsync(req);
         if (!resp.IsSuccessStatusCode) throw new ApiException($"Ошибка экспорта ({(int)resp.StatusCode})");
         var name = resp.Content.Headers.ContentDisposition?.FileNameStar
                    ?? resp.Content.Headers.ContentDisposition?.FileName?.Trim('"') ?? "export.dat";
@@ -143,7 +162,13 @@ public class ApiClient
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, Full(url));
         if (AccessToken is not null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
-        var resp = await _http.SendAsync(req);
+        var resp = await SendWithDiagnosticsAsync(req);
+        if (!resp.IsSuccessStatusCode)
+        {
+            var status = (int)resp.StatusCode;
+            resp.Dispose();
+            throw new ApiException($"Ошибка загрузки ({status})", status);
+        }
         return await resp.Content.ReadAsStreamAsync();
     }
 

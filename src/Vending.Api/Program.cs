@@ -88,6 +88,42 @@ else
         await ctx.Response.WriteAsJsonAsync(new Vending.Shared.ApiError("Внутренняя ошибка сервера. Обратитесь к администратору."));
     }));
 
+app.Use(async (ctx, next) =>
+{
+    var logger = ctx.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("HttpDiagnostics");
+    var timer = System.Diagnostics.Stopwatch.StartNew();
+    var path = ctx.Request.Path.Value ?? "/";
+    var traceId = ctx.TraceIdentifier;
+    var failed = false;
+    var disconnected = false;
+    logger.LogInformation("Incoming request {Method} {Path} traceId={TraceId}", ctx.Request.Method, path, traceId);
+    try
+    {
+        await next();
+    }
+    catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested)
+    {
+        disconnected = true;
+        logger.LogWarning("Client disconnected while processing {Method} {Path} traceId={TraceId} elapsedMs={ElapsedMs}", ctx.Request.Method, path, traceId, timer.ElapsedMilliseconds);
+        throw;
+    }
+    catch (Exception ex)
+    {
+        failed = true;
+        logger.LogError(ex, "Request failed {Method} {Path} traceId={TraceId} elapsedMs={ElapsedMs}", ctx.Request.Method, path, traceId, timer.ElapsedMilliseconds);
+        throw;
+    }
+    finally
+    {
+        var statusCode = failed ? StatusCodes.Status500InternalServerError
+            : disconnected ? 499 : ctx.Response.StatusCode;
+        var level = statusCode >= 500 ? LogLevel.Error
+            : statusCode >= 400 ? LogLevel.Warning : LogLevel.Information;
+        logger.Log(level, "Request completed {Method} {Path} status={StatusCode} traceId={TraceId} elapsedMs={ElapsedMs}",
+            ctx.Request.Method, path, statusCode, traceId, timer.ElapsedMilliseconds);
+    }
+});
+
 app.UseSwagger();
 app.UseSwaggerUI(o => o.SwaggerEndpoint("/swagger/v1/swagger.json", "Vending System API v1"));
 app.UseCors("all");
@@ -96,6 +132,27 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok", time = DateTime.UtcNow })).WithTags("Система");
+app.MapGet("/api/health/ready", async (AppDbContext db, ILoggerFactory loggerFactory, CancellationToken ct) =>
+{
+    var logger = loggerFactory.CreateLogger("DatabaseHealth");
+    var timer = System.Diagnostics.Stopwatch.StartNew();
+    try
+    {
+        var canConnect = await db.Database.CanConnectAsync(ct);
+        if (!canConnect)
+        {
+            logger.LogWarning("Database readiness check failed: CanConnect returned false elapsedMs={ElapsedMs}", timer.ElapsedMilliseconds);
+            return Results.Json(new { status = "unavailable", dependency = "database" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+        logger.LogInformation("Database readiness check succeeded elapsedMs={ElapsedMs}", timer.ElapsedMilliseconds);
+        return Results.Ok(new { status = "ready", dependency = "database", elapsedMs = timer.ElapsedMilliseconds });
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Database readiness check threw {ExceptionType} elapsedMs={ElapsedMs}", ex.GetType().Name, timer.ElapsedMilliseconds);
+        return Results.Json(new { status = "unavailable", dependency = "database" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+}).WithTags("Система");
 
 app.MapAuth();
 app.MapMachines();
